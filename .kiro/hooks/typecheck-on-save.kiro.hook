@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "TypeScript & Unit Test Verification",
+  "description": "Runs TypeScript typechecking and Vitest unit tests when TypeScript source files are saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "server/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run lint && npm test"
+  }
+}

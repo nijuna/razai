@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/* Scholarly Dark design tokens (product.md §3). */
+@theme {
+  --color-canvas: #111111;
+  --color-surface: #181818;
+  --color-line: #2a2a2a;
+  --color-ink: #e8e4d9;
+  --color-muted: #8a8478;
+  --color-gold: #c9a84c;
+  --color-gold-soft: #c9a84c26;
+
+  /* Cognitive Load Index bands. */
+  --color-band-light: #6f8f72;
+  --color-band-balanced: #8a9a5b;
+  --color-band-high: #c9a84c;
+  --color-band-overload: #b5584a;
+
+  --font-serif: 'EB Garamond', 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: 0.005em;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-gold-soft);
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}

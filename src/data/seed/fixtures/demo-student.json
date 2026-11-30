@@ -1,0 +1,1555 @@
+{
+ "student": {
+  "name": "Demo Student",
+  "programme": "BSc Computer Science, Year 2",
+  "semesterWeek": 9
+ },
+ "gradeScale": [
+  {
+   "letter": "A",
+   "minPct": 90
+  },
+  {
+   "letter": "A-",
+   "minPct": 85
+  },
+  {
+   "letter": "B+",
+   "minPct": 80
+  },
+  {
+   "letter": "B",
+   "minPct": 75
+  },
+  {
+   "letter": "B-",
+   "minPct": 70
+  },
+  {
+   "letter": "C+",
+   "minPct": 65
+  },
+  {
+   "letter": "C",
+   "minPct": 60
+  },
+  {
+   "letter": "D",
+   "minPct": 50
+  },
+  {
+   "letter": "F",
+   "minPct": 0
+  }
+ ],
+ "courses": [
+  {
+   "id": "c-cs201",
+   "code": "CS201",
+   "title": "Data Structures",
+   "color": "#C9A84C",
+   "credits": 4,
+   "targetPct": 85
+  },
+  {
+   "id": "c-cs220",
+   "code": "CS220",
+   "title": "Discrete Mathematics",
+   "color": "#7FA6A0",
+   "credits": 3,
+   "targetPct": 80
+  },
+  {
+   "id": "c-cs240",
+   "code": "CS240",
+   "title": "Computer Systems",
+   "color": "#A07F9B",
+   "credits": 4,
+   "targetPct": 80
+  },
+  {
+   "id": "c-math210",
+   "code": "MATH210",
+   "title": "Linear Algebra",
+   "color": "#8FA06A",
+   "credits": 3,
+   "targetPct": 75
+  }
+ ],
+ "topics": [
+  {
+   "id": "t-cs201-arrays",
+   "courseId": "c-cs201",
+   "title": "Arrays and Dynamic Arrays",
+   "order": 1,
+   "covered": true,
+   "keywords": [
+    "array",
+    "amortised",
+    "resize"
+   ]
+  },
+  {
+   "id": "t-cs201-lists",
+   "courseId": "c-cs201",
+   "title": "Linked Lists",
+   "order": 2,
+   "covered": true,
+   "keywords": [
+    "linked list",
+    "node",
+    "pointer"
+   ]
+  },
+  {
+   "id": "t-cs201-stacks",
+   "courseId": "c-cs201",
+   "title": "Stacks and Queues",
+   "order": 3,
+   "covered": true,
+   "keywords": [
+    "stack",
+    "queue",
+    "LIFO",
+    "FIFO"
+   ]
+  },
+  {
+   "id": "t-cs201-hashing",
+   "courseId": "c-cs201",
+   "title": "Hash Tables",
+   "order": 4,
+   "covered": true,
+   "keywords": [
+    "hash",
+    "collision",
+    "load factor",
+    "chaining"
+   ]
+  },
+  {
+   "id": "t-cs201-bst",
+   "courseId": "c-cs201",
+   "title": "Binary Search Trees",
+   "order": 5,
+   "covered": true,
+   "keywords": [
+    "binary search tree",
+    "BST",
+    "successor"
+   ]
+  },
+  {
+   "id": "t-cs201-traversal",
+   "courseId": "c-cs201",
+   "title": "Tree Traversals",
+   "order": 6,
+   "covered": true,
+   "keywords": [
+    "inorder",
+    "preorder",
+    "postorder",
+    "traversal"
+   ]
+  },
+  {
+   "id": "t-cs201-avl",
+   "courseId": "c-cs201",
+   "title": "AVL Trees and Rotations",
+   "order": 7,
+   "covered": false,
+   "keywords": [
+    "AVL",
+    "rotation",
+    "balance factor"
+   ]
+  },
+  {
+   "id": "t-cs201-heaps",
+   "courseId": "c-cs201",
+   "title": "Heaps and Priority Queues",
+   "order": 8,
+   "covered": false,
+   "keywords": [
+    "heap",
+    "priority queue",
+    "heapify"
+   ]
+  },
+  {
+   "id": "t-cs220-logic",
+   "courseId": "c-cs220",
+   "title": "Propositional Logic",
+   "order": 1,
+   "covered": true,
+   "keywords": [
+    "proposition",
+    "truth table",
+    "implication"
+   ]
+  },
+  {
+   "id": "t-cs220-sets",
+   "courseId": "c-cs220",
+   "title": "Sets and Functions",
+   "order": 2,
+   "covered": true,
+   "keywords": [
+    "set",
+    "bijection",
+    "function"
+   ]
+  },
+  {
+   "id": "t-cs220-induction",
+   "courseId": "c-cs220",
+   "title": "Mathematical Induction",
+   "order": 3,
+   "covered": true,
+   "keywords": [
+    "induction",
+    "base case",
+    "inductive step"
+   ]
+  },
+  {
+   "id": "t-cs220-strong",
+   "courseId": "c-cs220",
+   "title": "Strong Induction",
+   "order": 4,
+   "covered": false,
+   "keywords": [
+    "strong induction"
+   ]
+  },
+  {
+   "id": "t-cs220-pigeonhole",
+   "courseId": "c-cs220",
+   "title": "Pigeonhole Principle",
+   "order": 5,
+   "covered": false,
+   "keywords": [
+    "pigeonhole"
+   ]
+  },
+  {
+   "id": "t-cs220-graphs",
+   "courseId": "c-cs220",
+   "title": "Graph Theory Basics",
+   "order": 6,
+   "covered": true,
+   "keywords": [
+    "graph",
+    "vertex",
+    "edge",
+    "degree",
+    "handshake"
+   ]
+  },
+  {
+   "id": "t-cs220-relations",
+   "courseId": "c-cs220",
+   "title": "Relations",
+   "order": 7,
+   "covered": false,
+   "keywords": [
+    "relation",
+    "equivalence",
+    "partial order"
+   ]
+  },
+  {
+   "id": "t-cs240-binary",
+   "courseId": "c-cs240",
+   "title": "Data Representation",
+   "order": 1,
+   "covered": true,
+   "keywords": [
+    "two's complement",
+    "binary",
+    "bit"
+   ]
+  },
+  {
+   "id": "t-cs240-asm",
+   "courseId": "c-cs240",
+   "title": "Machine-Level Programs",
+   "order": 2,
+   "covered": true,
+   "keywords": [
+    "assembly",
+    "register",
+    "x86-64"
+   ]
+  },
+  {
+   "id": "t-cs240-cache",
+   "courseId": "c-cs240",
+   "title": "Cache Memories",
+   "order": 3,
+   "covered": true,
+   "keywords": [
+    "cache",
+    "locality",
+    "miss"
+   ]
+  },
+  {
+   "id": "t-cs240-vm",
+   "courseId": "c-cs240",
+   "title": "Virtual Memory",
+   "order": 4,
+   "covered": true,
+   "keywords": [
+    "virtual memory",
+    "page table",
+    "TLB",
+    "page fault"
+   ]
+  },
+  {
+   "id": "t-cs240-linking",
+   "courseId": "c-cs240",
+   "title": "Linking",
+   "order": 5,
+   "covered": false,
+   "keywords": [
+    "linker",
+    "symbol",
+    "relocation"
+   ]
+  },
+  {
+   "id": "t-cs240-processes",
+   "courseId": "c-cs240",
+   "title": "Processes and Signals",
+   "order": 6,
+   "covered": false,
+   "keywords": [
+    "process",
+    "fork",
+    "signal"
+   ]
+  },
+  {
+   "id": "t-math210-systems",
+   "courseId": "c-math210",
+   "title": "Systems of Linear Equations",
+   "order": 1,
+   "covered": true,
+   "keywords": [
+    "row reduction",
+    "echelon",
+    "Gaussian elimination"
+   ]
+  },
+  {
+   "id": "t-math210-matrices",
+   "courseId": "c-math210",
+   "title": "Matrix Algebra",
+   "order": 2,
+   "covered": true,
+   "keywords": [
+    "matrix",
+    "inverse",
+    "transpose"
+   ]
+  },
+  {
+   "id": "t-math210-det",
+   "courseId": "c-math210",
+   "title": "Determinants",
+   "order": 3,
+   "covered": true,
+   "keywords": [
+    "determinant",
+    "cofactor"
+   ]
+  },
+  {
+   "id": "t-math210-spaces",
+   "courseId": "c-math210",
+   "title": "Vector Spaces",
+   "order": 4,
+   "covered": true,
+   "keywords": [
+    "subspace",
+    "basis",
+    "dimension",
+    "span"
+   ]
+  },
+  {
+   "id": "t-math210-eigen",
+   "courseId": "c-math210",
+   "title": "Eigenvalues and Eigenvectors",
+   "order": 5,
+   "covered": true,
+   "keywords": [
+    "eigenvalue",
+    "eigenvector",
+    "characteristic polynomial"
+   ]
+  },
+  {
+   "id": "t-math210-orth",
+   "courseId": "c-math210",
+   "title": "Orthogonality",
+   "order": 6,
+   "covered": false,
+   "keywords": [
+    "orthogonal",
+    "projection",
+    "Gram-Schmidt"
+   ]
+  }
+ ],
+ "assessments": [
+  {
+   "id": "a-cs201-a2",
+   "courseId": "c-cs201",
+   "title": "Assignment 2: Hash Maps",
+   "category": "Assignments",
+   "weightPct": 10,
+   "due": {
+    "ago": 17,
+    "time": "23:59"
+   },
+   "scorePct": 91,
+   "topicIds": [
+    "t-cs201-hashing"
+   ]
+  },
+  {
+   "id": "a-cs201-lab4",
+   "courseId": "c-cs201",
+   "title": "Lab 4: BST Implementation",
+   "category": "Labs",
+   "weightPct": 5,
+   "due": {
+    "day": 3,
+    "time": "23:59"
+   },
+   "topicIds": [
+    "t-cs201-bst",
+    "t-cs201-traversal"
+   ]
+  },
+  {
+   "id": "a-cs201-a3",
+   "courseId": "c-cs201",
+   "title": "Assignment 3: Balanced Trees",
+   "category": "Assignments",
+   "weightPct": 10,
+   "due": {
+    "day": 11,
+    "time": "23:59"
+   },
+   "topicIds": [
+    "t-cs201-avl"
+   ]
+  },
+  {
+   "id": "a-cs201-mid",
+   "courseId": "c-cs201",
+   "title": "Midterm Examination",
+   "category": "Exams",
+   "weightPct": 30,
+   "due": {
+    "ago": 10,
+    "time": "10:00"
+   },
+   "scorePct": 78,
+   "topicIds": [
+    "t-cs201-arrays",
+    "t-cs201-lists",
+    "t-cs201-stacks",
+    "t-cs201-hashing"
+   ]
+  },
+  {
+   "id": "a-cs201-final",
+   "courseId": "c-cs201",
+   "title": "Final Examination",
+   "category": "Exams",
+   "weightPct": 45,
+   "topicIds": [
+    "t-cs201-bst",
+    "t-cs201-avl",
+    "t-cs201-heaps"
+   ]
+  },
+  {
+   "id": "a-cs220-ps3",
+   "courseId": "c-cs220",
+   "title": "Problem Set 3",
+   "category": "Problem Sets",
+   "weightPct": 10,
+   "due": {
+    "ago": 12,
+    "time": "17:00"
+   },
+   "scorePct": 84,
+   "topicIds": [
+    "t-cs220-induction"
+   ]
+  },
+  {
+   "id": "a-cs220-mid",
+   "courseId": "c-cs220",
+   "title": "Midterm Examination",
+   "category": "Exams",
+   "weightPct": 25,
+   "due": {
+    "day": 3,
+    "time": "10:00"
+   },
+   "topicIds": [
+    "t-cs220-induction",
+    "t-cs220-strong",
+    "t-cs220-pigeonhole",
+    "t-cs220-graphs"
+   ]
+  },
+  {
+   "id": "a-cs220-final",
+   "courseId": "c-cs220",
+   "title": "Final Examination",
+   "category": "Exams",
+   "weightPct": 45,
+   "topicIds": [
+    "t-cs220-relations",
+    "t-cs220-graphs"
+   ]
+  },
+  {
+   "id": "a-cs220-quiz",
+   "courseId": "c-cs220",
+   "title": "Weekly Quizzes",
+   "category": "Quizzes",
+   "weightPct": 20,
+   "due": {
+    "ago": 18,
+    "time": "12:00"
+   },
+   "scorePct": 88,
+   "topicIds": [
+    "t-cs220-logic",
+    "t-cs220-sets"
+   ]
+  },
+  {
+   "id": "a-cs240-lab2",
+   "courseId": "c-cs240",
+   "title": "Lab 2: Bomb Lab",
+   "category": "Labs",
+   "weightPct": 15,
+   "due": {
+    "ago": 14,
+    "time": "23:59"
+   },
+   "scorePct": 72,
+   "topicIds": [
+    "t-cs240-asm"
+   ]
+  },
+  {
+   "id": "a-cs240-proj",
+   "courseId": "c-cs240",
+   "title": "Project Milestone: Cache Simulator",
+   "category": "Projects",
+   "weightPct": 15,
+   "due": {
+    "day": 8,
+    "time": "23:59"
+   },
+   "topicIds": [
+    "t-cs240-cache"
+   ]
+  },
+  {
+   "id": "a-cs240-final",
+   "courseId": "c-cs240",
+   "title": "Final Examination",
+   "category": "Exams",
+   "weightPct": 40,
+   "topicIds": [
+    "t-cs240-vm",
+    "t-cs240-linking",
+    "t-cs240-processes"
+   ]
+  },
+  {
+   "id": "a-cs240-mid",
+   "courseId": "c-cs240",
+   "title": "Midterm Examination",
+   "category": "Exams",
+   "weightPct": 30,
+   "due": {
+    "ago": 11,
+    "time": "14:00"
+   },
+   "scorePct": 81,
+   "topicIds": [
+    "t-cs240-binary",
+    "t-cs240-asm"
+   ]
+  },
+  {
+   "id": "a-math210-ps3",
+   "courseId": "c-math210",
+   "title": "Problem Set 3: Eigenvalues",
+   "category": "Problem Sets",
+   "weightPct": 5,
+   "due": {
+    "day": 4,
+    "time": "17:00"
+   },
+   "topicIds": [
+    "t-math210-eigen"
+   ]
+  },
+  {
+   "id": "a-math210-ps2",
+   "courseId": "c-math210",
+   "title": "Problem Set 2: Vector Spaces",
+   "category": "Problem Sets",
+   "weightPct": 5,
+   "due": {
+    "ago": 13,
+    "time": "17:00"
+   },
+   "scorePct": 95,
+   "topicIds": [
+    "t-math210-spaces"
+   ]
+  },
+  {
+   "id": "a-math210-mid",
+   "courseId": "c-math210",
+   "title": "Midterm Examination",
+   "category": "Exams",
+   "weightPct": 35,
+   "due": {
+    "ago": 9,
+    "time": "09:00"
+   },
+   "scorePct": 69,
+   "topicIds": [
+    "t-math210-systems",
+    "t-math210-matrices",
+    "t-math210-det"
+   ]
+  },
+  {
+   "id": "a-math210-final",
+   "courseId": "c-math210",
+   "title": "Final Examination",
+   "category": "Exams",
+   "weightPct": 55,
+   "topicIds": [
+    "t-math210-eigen",
+    "t-math210-orth"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "k-cs220-review",
+   "courseId": "c-cs220",
+   "title": "Revise induction and pigeonhole for the midterm",
+   "durationMin": 120,
+   "weight": 2,
+   "deadline": {
+    "day": 3,
+    "time": "10:00"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs201-lab4",
+   "courseId": "c-cs201",
+   "title": "Complete Lab 4: BST insert, delete, successor",
+   "durationMin": 180,
+   "weight": 3,
+   "deadline": {
+    "day": 3,
+    "time": "23:59"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-math210-ps3",
+   "courseId": "c-math210",
+   "title": "Problem Set 3: eigenvalue exercises",
+   "durationMin": 90,
+   "weight": 2,
+   "deadline": {
+    "day": 4,
+    "time": "17:00"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs240-reading",
+   "courseId": "c-cs240",
+   "title": "Read CS:APP 9.1-9.3 on virtual memory",
+   "durationMin": 45,
+   "weight": 1,
+   "deadline": {
+    "day": 2,
+    "time": "12:00"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs240-proj",
+   "courseId": "c-cs240",
+   "title": "Cache simulator: implement LRU eviction",
+   "durationMin": 240,
+   "weight": 3,
+   "deadline": {
+    "day": 8,
+    "time": "23:59"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs201-a3",
+   "courseId": "c-cs201",
+   "title": "Assignment 3: AVL rotations",
+   "durationMin": 200,
+   "weight": 3,
+   "deadline": {
+    "day": 11,
+    "time": "23:59"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs220-graphs",
+   "courseId": "c-cs220",
+   "title": "Graph theory exercises 5.1-5.3",
+   "durationMin": 60,
+   "weight": 2,
+   "deadline": {
+    "day": 9,
+    "time": "17:00"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-math210-orth",
+   "courseId": "c-math210",
+   "title": "Preview orthogonality and Gram-Schmidt",
+   "durationMin": 50,
+   "weight": 2,
+   "deadline": {
+    "day": 10,
+    "time": "09:00"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs201-heaps",
+   "courseId": "c-cs201",
+   "title": "Watch heaps lecture and take notes",
+   "durationMin": 75,
+   "weight": 1,
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs240-linking",
+   "courseId": "c-cs240",
+   "title": "Linking lecture notes summary",
+   "durationMin": 40,
+   "weight": 1,
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs220-relations",
+   "courseId": "c-cs220",
+   "title": "Relations: equivalence classes worksheet",
+   "durationMin": 60,
+   "weight": 2,
+   "deadline": {
+    "day": 12,
+    "time": "17:00"
+   },
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-math210-review",
+   "courseId": "c-math210",
+   "title": "Correct midterm mistakes on determinants",
+   "durationMin": 45,
+   "weight": 2,
+   "splittable": true,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs240-quiz",
+   "courseId": "c-cs240",
+   "title": "Practice quiz: page tables and TLBs",
+   "durationMin": 30,
+   "weight": 2,
+   "deadline": {
+    "day": 6,
+    "time": "12:00"
+   },
+   "splittable": false,
+   "status": "todo"
+  },
+  {
+   "id": "k-cs201-office",
+   "courseId": "c-cs201",
+   "title": "Prepare questions for office hours",
+   "durationMin": 20,
+   "weight": 1,
+   "deadline": {
+    "day": 1,
+    "time": "15:00"
+   },
+   "splittable": false,
+   "status": "todo"
+  },
+  {
+   "id": "k-done-1",
+   "courseId": "c-cs201",
+   "title": "Assignment 2: hash map resizing",
+   "durationMin": 240,
+   "weight": 3,
+   "deadline": {
+    "ago": 17,
+    "time": "23:59"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-2",
+   "courseId": "c-cs220",
+   "title": "Problem Set 3: induction proofs",
+   "durationMin": 180,
+   "weight": 3,
+   "deadline": {
+    "ago": 12,
+    "time": "17:00"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-3",
+   "courseId": "c-cs240",
+   "title": "Bomb Lab phases 1-4",
+   "durationMin": 300,
+   "weight": 3,
+   "deadline": {
+    "ago": 14,
+    "time": "23:59"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-4",
+   "courseId": "c-math210",
+   "title": "Problem Set 2: subspaces and bases",
+   "durationMin": 120,
+   "weight": 2,
+   "deadline": {
+    "ago": 13,
+    "time": "17:00"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-5",
+   "courseId": "c-math210",
+   "title": "Midterm revision: row reduction",
+   "durationMin": 150,
+   "weight": 2,
+   "deadline": {
+    "ago": 9,
+    "time": "09:00"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-6",
+   "courseId": "c-cs201",
+   "title": "Midterm revision: linked lists and stacks",
+   "durationMin": 120,
+   "weight": 2,
+   "deadline": {
+    "ago": 10,
+    "time": "10:00"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-7",
+   "courseId": "c-cs240",
+   "title": "Midterm revision: two's complement",
+   "durationMin": 90,
+   "weight": 2,
+   "deadline": {
+    "ago": 11,
+    "time": "14:00"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-8",
+   "courseId": "c-cs220",
+   "title": "Quiz 5 preparation: sets",
+   "durationMin": 45,
+   "weight": 1,
+   "deadline": {
+    "ago": 18,
+    "time": "12:00"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-9",
+   "courseId": "c-cs201",
+   "title": "Lab 3: stack-based expression evaluator",
+   "durationMin": 150,
+   "weight": 2,
+   "deadline": {
+    "ago": 15,
+    "time": "23:59"
+   },
+   "splittable": true,
+   "status": "done"
+  },
+  {
+   "id": "k-done-10",
+   "courseId": "c-cs240",
+   "title": "Read CS:APP 6.4 on cache organisation",
+   "durationMin": 60,
+   "weight": 1,
+   "deadline": {
+    "ago": 6,
+    "time": "12:00"
+   },
+   "splittable": true,
+   "status": "done"
+  }
+ ],
+ "recurringClasses": [
+  {
+   "courseId": "c-cs201",
+   "title": "CS201 Lecture",
+   "weekdays": [
+    1,
+    3
+   ],
+   "start": "09:00",
+   "end": "10:00"
+  },
+  {
+   "courseId": "c-cs220",
+   "title": "CS220 Lecture",
+   "weekdays": [
+    2,
+    4
+   ],
+   "start": "11:00",
+   "end": "12:00"
+  },
+  {
+   "courseId": "c-cs240",
+   "title": "CS240 Lecture",
+   "weekdays": [
+    1,
+    4
+   ],
+   "start": "14:00",
+   "end": "15:00"
+  },
+  {
+   "courseId": "c-math210",
+   "title": "MATH210 Lecture",
+   "weekdays": [
+    2,
+    5
+   ],
+   "start": "10:00",
+   "end": "11:00"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "b-thu-cs220-review",
+   "kind": "study",
+   "title": "Revise induction and pigeonhole",
+   "day": 3,
+   "start": "08:00",
+   "end": "10:00",
+   "taskId": "k-cs220-review",
+   "courseId": "c-cs220",
+   "pinned": false
+  },
+  {
+   "id": "b-thu-cs220-mid",
+   "kind": "exam",
+   "title": "CS220 Midterm Examination",
+   "day": 3,
+   "start": "10:00",
+   "end": "11:00",
+   "courseId": "c-cs220",
+   "pinned": true
+  },
+  {
+   "id": "b-thu-math210-ps3",
+   "kind": "study",
+   "title": "Problem Set 3: eigenvalues",
+   "day": 3,
+   "start": "12:00",
+   "end": "13:30",
+   "taskId": "k-math210-ps3",
+   "courseId": "c-math210",
+   "pinned": false
+  },
+  {
+   "id": "b-thu-cs201-lab4",
+   "kind": "study",
+   "title": "Lab 4: BST implementation",
+   "day": 3,
+   "start": "15:00",
+   "end": "18:00",
+   "taskId": "k-cs201-lab4",
+   "courseId": "c-cs201",
+   "pinned": false
+  },
+  {
+   "id": "b-thu-match",
+   "kind": "leisure",
+   "title": "University Football Club: league match",
+   "day": 3,
+   "start": "18:30",
+   "end": "20:15",
+   "recoveryItemId": "r-match",
+   "pinned": true
+  },
+  {
+   "id": "b-thu-film",
+   "kind": "leisure",
+   "title": "Film: Oppenheimer",
+   "day": 3,
+   "start": "21:00",
+   "end": "23:15",
+   "recoveryItemId": "r-film",
+   "pinned": false
+  },
+  {
+   "id": "b-tue-cs240-reading",
+   "kind": "study",
+   "title": "Read CS:APP 9.1-9.3",
+   "day": 1,
+   "start": "16:00",
+   "end": "16:45",
+   "taskId": "k-cs240-reading",
+   "courseId": "c-cs240",
+   "pinned": false
+  },
+  {
+   "id": "b-wed-gym",
+   "kind": "leisure",
+   "title": "Gym: upper-body session",
+   "day": 2,
+   "start": "18:00",
+   "end": "19:00",
+   "recoveryItemId": "r-workout",
+   "pinned": false
+  },
+  {
+   "id": "b-sat-cs240-proj",
+   "kind": "study",
+   "title": "Cache simulator: LRU eviction",
+   "day": 5,
+   "start": "10:00",
+   "end": "12:00",
+   "taskId": "k-cs240-proj",
+   "courseId": "c-cs240",
+   "pinned": false
+  },
+  {
+   "id": "b-sun-reading",
+   "kind": "leisure",
+   "title": "Reading: The Pragmatic Programmer",
+   "day": 6,
+   "start": "16:00",
+   "end": "17:00",
+   "recoveryItemId": "r-book-1",
+   "pinned": false
+  }
+ ],
+ "notes": [
+  {
+   "id": "n-bst",
+   "title": "Binary Search Trees",
+   "courseId": "c-cs201",
+   "topicIds": [
+    "t-cs201-bst"
+   ],
+   "body": "# Binary Search Trees\n\nA **binary search tree** (BST) stores keys so that for every node $x$, all keys in the left subtree are less than $x.key$ and all keys in the right subtree are greater.\n\n## Operations\n\n| Operation | Average | Worst case |\n|---|---|---|\n| Search | $O(\\log n)$ | $O(n)$ |\n| Insert | $O(\\log n)$ | $O(n)$ |\n| Delete | $O(\\log n)$ | $O(n)$ |\n\nThe worst case occurs when keys arrive in sorted order and the tree degenerates into a ==linked list==. Balanced variants such as [[AVL Trees]] keep the height at $O(\\log n)$.\n\nThe **successor** of a node with a right child is the ==minimum of its right subtree==.\n\nAn [[Tree Traversals|inorder traversal]] of a BST visits keys in ==sorted order==.\n\nWhat is the height of a BST built by inserting $1, 2, \\dots, n$ in order?::$n - 1$, because every node has only a right child.\n"
+  },
+  {
+   "id": "n-traversal",
+   "title": "Tree Traversals",
+   "courseId": "c-cs201",
+   "topicIds": [
+    "t-cs201-traversal"
+   ],
+   "body": "# Tree Traversals\n\nDepth-first traversals differ only in when the node itself is visited.\n\n```python\ndef inorder(node):\n    if node is None:\n        return\n    inorder(node.left)\n    visit(node)\n    inorder(node.right)\n```\n\n- **Preorder** visits the node ==before== its subtrees. It is used to copy a tree.\n- **Postorder** visits the node ==after== its subtrees. It is used to free memory.\n- **Level-order** uses a ==queue== and visits nodes by depth.\n\nSee [[Binary Search Trees]] for why inorder output is sorted.\n\nWhich traversal evaluates an expression tree?::Postorder, because operands must be evaluated before their operator.\n"
+  },
+  {
+   "id": "n-hash",
+   "title": "Hash Tables",
+   "courseId": "c-cs201",
+   "topicIds": [
+    "t-cs201-hashing"
+   ],
+   "body": "# Hash Tables\n\nA hash table maps keys to buckets with a hash function $h: U \\to \\{0, \\dots, m-1\\}$.\n\nThe **load factor** is $\\alpha = n / m$. With separate chaining and simple uniform hashing, an unsuccessful search takes expected time $\\Theta(1 + \\alpha)$.\n\nCollisions are resolved by ==separate chaining== or by ==open addressing==.\n\nWhen $\\alpha$ exceeds a threshold (often $0.75$), the table is resized and every key is rehashed. Resizing by doubling gives ==amortised O(1)== insertion, the same argument used for dynamic arrays.\n\nWhy must a resized table rehash every key?::Bucket indices depend on $m$, so changing $m$ changes where each key belongs.\n"
+  },
+  {
+   "id": "n-induction",
+   "title": "Proof by Induction",
+   "courseId": "c-cs220",
+   "topicIds": [
+    "t-cs220-induction"
+   ],
+   "body": "# Proof by Induction\n\nTo prove $P(n)$ for all integers $n \\ge n_0$:\n\n1. **Base case:** prove $P(n_0)$.\n2. **Inductive step:** assume $P(k)$ for an arbitrary $k \\ge n_0$ (the ==inductive hypothesis==) and prove $P(k+1)$.\n\n## Example\n\nClaim: $\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$.\n\n$$\n\\sum_{i=1}^{k+1} i = \\frac{k(k+1)}{2} + (k+1) = \\frac{(k+1)(k+2)}{2}.\n$$\n\n**Strong induction** assumes $P(n_0), \\dots, P(k)$ all hold. It is needed when $P(k+1)$ depends on cases earlier than $P(k)$, as in the proof that every integer $n \\ge 2$ has a prime factorisation.\n\nUsed in [[Graph Theory Basics]] for the handshake lemma by induction on edges.\n\nWhat does the inductive step assume?::That $P(k)$ holds for an arbitrary $k \\ge n_0$.\n"
+  },
+  {
+   "id": "n-graphs",
+   "title": "Graph Theory Basics",
+   "courseId": "c-cs220",
+   "topicIds": [
+    "t-cs220-graphs"
+   ],
+   "body": "# Graph Theory Basics\n\nA graph $G = (V, E)$ has vertices $V$ and edges $E$. The **degree** of a vertex is the number of edges incident to it.\n\n**Handshake lemma:** $\\sum_{v \\in V} \\deg(v) = 2|E|$. Each edge contributes ==two== to the total degree.\n\nConsequence: every graph has an ==even== number of vertices of odd degree.\n\nA tree on $n$ vertices has exactly ==n - 1== edges. The proof is by [[Proof by Induction|induction]] on $n$, removing a leaf.\n\nHow many edges does the complete graph $K_n$ have?::$\\binom{n}{2} = \\frac{n(n-1)}{2}$.\n"
+  },
+  {
+   "id": "n-vm",
+   "title": "Virtual Memory",
+   "courseId": "c-cs240",
+   "topicIds": [
+    "t-cs240-vm"
+   ],
+   "body": "# Virtual Memory\n\nEach process sees a private **virtual address space**. The MMU translates virtual addresses to physical addresses using a ==page table== maintained by the operating system.\n\nA virtual address splits into a **virtual page number** (VPN) and a **page offset**. With 4 KiB pages the offset is ==12== bits.\n\nThe **TLB** is a small cache of recent translations. A TLB hit avoids a memory access for the page-table entry.\n\nA **page fault** occurs when the page-table entry is not valid. The kernel loads the page from disk, updates the entry, and restarts the faulting instruction.\n\nSource: CS240 lecture notes (see the Source Notebook).\n\nWhy does virtual memory simplify linking?::Every process can use the same virtual layout, so the linker can assume fixed addresses for code and data.\n"
+  },
+  {
+   "id": "n-eigen",
+   "title": "Eigenvalues and Eigenvectors",
+   "courseId": "c-math210",
+   "topicIds": [
+    "t-math210-eigen"
+   ],
+   "body": "# Eigenvalues and Eigenvectors\n\nA nonzero vector $\\mathbf{v}$ is an **eigenvector** of $A$ with **eigenvalue** $\\lambda$ if\n\n$$\nA\\mathbf{v} = \\lambda \\mathbf{v}.\n$$\n\nEigenvalues are the roots of the ==characteristic polynomial== $\\det(A - \\lambda I) = 0$.\n\nFor $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$, the characteristic polynomial is $(2-\\lambda)^2 - 1$, so $\\lambda = 1$ and $\\lambda = 3$.\n\nThe sum of the eigenvalues equals the ==trace== of $A$, and their product equals $\\det A$.\n\nWhen is a matrix diagonalisable?::When it has $n$ linearly independent eigenvectors, for example when it has $n$ distinct eigenvalues.\n"
+  },
+  {
+   "id": "n-cs220-plan",
+   "title": "CS220 Midterm Revision Plan",
+   "courseId": "c-cs220",
+   "topicIds": [
+    "t-cs220-induction",
+    "t-cs220-strong",
+    "t-cs220-pigeonhole",
+    "t-cs220-graphs"
+   ],
+   "body": "# CS220 Midterm Revision Plan\n\nThe midterm is on **Thursday at 10:00** and covers weeks 1-8.\n\n## Priorities\n\n1. [[Proof by Induction]]: practise two proofs from Problem Set 3 without notes.\n2. Strong induction: rework the prime factorisation proof.\n3. [[Pigeonhole Principle]]: no notes yet. Recent recall attempts missed this topic.\n4. [[Graph Theory Basics]]: memorise the handshake lemma and the tree edge count.\n\n## Exam technique\n\n- State the inductive hypothesis explicitly.\n- For pigeonhole problems, name the pigeons and the holes before counting.\n"
+  }
+ ],
+ "sources": [
+  {
+   "id": "s-yt-bst",
+   "kind": "youtube",
+   "title": "CS201 Lecture 7: Binary Search Trees",
+   "courseId": "c-cs201",
+   "topicIds": [
+    "t-cs201-bst",
+    "t-cs201-traversal",
+    "t-cs201-avl"
+   ],
+   "segments": [
+    {
+     "t": 0,
+     "text": "Today we cover binary search trees, one of the most common ways to store an ordered set of keys so that search, insert, and delete are fast."
+    },
+    {
+     "t": 42,
+     "text": "The binary search tree property says that for every node, every key in the left subtree is smaller and every key in the right subtree is larger."
+    },
+    {
+     "t": 118,
+     "text": "Search starts at the root and compares the target with the current key. If the target is smaller, we go left. If it is larger, we go right."
+    },
+    {
+     "t": 205,
+     "text": "The running time of search is proportional to the height of the tree. A balanced tree has height about log n, but a degenerate tree has height n."
+    },
+    {
+     "t": 318,
+     "text": "Insertion follows the same path as an unsuccessful search and attaches the new key as a leaf where the search ended."
+    },
+    {
+     "t": 422,
+     "text": "Deletion has three cases. A leaf is removed directly. A node with one child is replaced by that child."
+    },
+    {
+     "t": 510,
+     "text": "A node with two children is replaced by its successor, which is the minimum key in its right subtree. Then we delete the successor from that subtree."
+    },
+    {
+     "t": 634,
+     "text": "An inorder traversal of a binary search tree visits the keys in sorted order. That gives a simple way to check the BST property."
+    },
+    {
+     "t": 751,
+     "text": "If we insert keys in sorted order, every new key becomes a right child and the tree turns into a linked list."
+    },
+    {
+     "t": 862,
+     "text": "This is the motivation for self-balancing trees. AVL trees store a balance factor at each node and use rotations to keep the height logarithmic."
+    },
+    {
+     "t": 975,
+     "text": "Next lecture we will work through left and right rotations and the four rebalancing cases."
+    }
+   ]
+  },
+  {
+   "id": "s-yt-eigen",
+   "kind": "youtube",
+   "title": "MATH210 Lecture 12: Eigenvalues and Eigenvectors",
+   "courseId": "c-math210",
+   "topicIds": [
+    "t-math210-eigen"
+   ],
+   "segments": [
+    {
+     "t": 0,
+     "text": "In this lecture we define eigenvalues and eigenvectors and learn how to compute them for small matrices."
+    },
+    {
+     "t": 55,
+     "text": "An eigenvector of a square matrix A is a nonzero vector v such that A v is a scalar multiple of v. The scalar is the eigenvalue lambda."
+    },
+    {
+     "t": 160,
+     "text": "Rewriting A v equals lambda v gives A minus lambda I times v equals zero. A nonzero solution exists exactly when A minus lambda I is singular."
+    },
+    {
+     "t": 268,
+     "text": "So the eigenvalues are the roots of the characteristic polynomial, the determinant of A minus lambda I."
+    },
+    {
+     "t": 377,
+     "text": "For the matrix with rows two one and one two, the characteristic polynomial is two minus lambda squared minus one, with roots one and three."
+    },
+    {
+     "t": 489,
+     "text": "To find eigenvectors, substitute each eigenvalue and solve the homogeneous system by row reduction."
+    },
+    {
+     "t": 602,
+     "text": "Two useful checks: the eigenvalues sum to the trace of the matrix and multiply to its determinant."
+    },
+    {
+     "t": 731,
+     "text": "A matrix with n linearly independent eigenvectors is diagonalisable, which makes computing powers of the matrix straightforward."
+    }
+   ]
+  },
+  {
+   "id": "s-pdf-vm",
+   "kind": "pdf",
+   "title": "CS240 Lecture Notes: Virtual Memory",
+   "courseId": "c-cs240",
+   "topicIds": [
+    "t-cs240-vm",
+    "t-cs240-cache"
+   ],
+   "segments": [
+    {
+     "page": 1,
+     "text": "Virtual memory gives each process a large, uniform, private address space. Physical memory acts as a cache for pages stored on disk. Address translation is performed by the memory management unit on every load and store."
+    },
+    {
+     "page": 2,
+     "text": "A page table is an array of page table entries indexed by virtual page number. Each entry holds a valid bit and a physical page number. If the valid bit is zero, the access triggers a page fault and the kernel's page fault handler selects a victim page, loads the requested page, and restarts the instruction."
+    },
+    {
+     "page": 3,
+     "text": "The translation lookaside buffer is a small set-associative cache of page table entries inside the MMU. Multi-level page tables reduce the memory required for sparse address spaces. A four-level scheme with 4 KiB pages translates 48-bit virtual addresses on x86-64."
+    }
+   ]
+  },
+  {
+   "id": "s-web-pigeonhole",
+   "kind": "web",
+   "title": "The Pigeonhole Principle: An Introduction",
+   "courseId": "c-cs220",
+   "topicIds": [
+    "t-cs220-pigeonhole"
+   ],
+   "segments": [
+    {
+     "heading": "Statement",
+     "text": "If n items are placed into m containers and n is greater than m, then at least one container holds more than one item. The generalised form says some container holds at least the ceiling of n divided by m items."
+    },
+    {
+     "heading": "Classic examples",
+     "text": "Among any thirteen people, two share a birth month. In any set of n plus one integers chosen from one to two n, two of them are consecutive and therefore coprime."
+    },
+    {
+     "heading": "Proof technique",
+     "text": "Pigeonhole arguments are usually proofs by contradiction: assume every container holds at most one item, count, and reach more items than the containers can hold. The hard part is choosing what counts as a pigeon and what counts as a hole."
+    }
+   ]
+  }
+ ],
+ "recovery": [
+  {
+   "id": "r-film",
+   "kind": "film",
+   "title": "Oppenheimer",
+   "provider": "manual",
+   "intensity": "heavy",
+   "durationMin": 180,
+   "pinned": false,
+   "status": "planned"
+  },
+  {
+   "id": "r-series",
+   "kind": "series",
+   "title": "Severance",
+   "provider": "manual",
+   "intensity": "heavy",
+   "durationMin": 55,
+   "pinned": false,
+   "status": "in_progress",
+   "progress": "Season 1, episode 4"
+  },
+  {
+   "id": "r-book-1",
+   "kind": "book",
+   "title": "The Pragmatic Programmer",
+   "provider": "manual",
+   "intensity": "light",
+   "pinned": false,
+   "status": "in_progress",
+   "progress": "Chapter 3 of 9"
+  },
+  {
+   "id": "r-book-2",
+   "kind": "book",
+   "title": "Gödel, Escher, Bach",
+   "provider": "manual",
+   "intensity": "light",
+   "pinned": false,
+   "status": "planned"
+  },
+  {
+   "id": "r-podcast",
+   "kind": "podcast",
+   "title": "CoRecursive",
+   "provider": "manual",
+   "intensity": "light",
+   "durationMin": 50,
+   "pinned": false,
+   "status": "in_progress",
+   "progress": "2 of 5 queued episodes"
+  },
+  {
+   "id": "r-match",
+   "kind": "sport",
+   "title": "University Football Club: league match",
+   "provider": "manual",
+   "intensity": "light",
+   "durationMin": 105,
+   "live": {
+    "day": 3,
+    "time": "18:30"
+   },
+   "pinned": true,
+   "status": "planned"
+  },
+  {
+   "id": "r-workout",
+   "kind": "workout",
+   "title": "Gym: upper-body session",
+   "provider": "manual",
+   "intensity": "light",
+   "durationMin": 60,
+   "pinned": false,
+   "status": "planned",
+   "progress": "3 sessions this month"
+  },
+  {
+   "id": "r-anime",
+   "kind": "anime",
+   "title": "Frieren: Beyond Journey's End",
+   "provider": "manual",
+   "intensity": "light",
+   "durationMin": 24,
+   "pinned": false,
+   "status": "in_progress",
+   "progress": "Episode 9 of 28"
+  }
+ ],
+ "focusSessions": [
+  {
+   "id": "f-1",
+   "at": {
+    "ago": 3,
+    "time": "19:00"
+   },
+   "plannedMin": 25,
+   "breakMin": 5,
+   "nextMicroStep": "Write the base case for the strong induction proof."
+  },
+  {
+   "id": "f-2",
+   "at": {
+    "ago": 2,
+    "time": "10:00"
+   },
+   "plannedMin": 50,
+   "breakMin": 10,
+   "nextMicroStep": "Handle the two-children case in BST delete."
+  },
+  {
+   "id": "f-3",
+   "at": {
+    "ago": 1,
+    "time": "16:30"
+   },
+   "plannedMin": 25,
+   "breakMin": 5,
+   "nextMicroStep": "Compute eigenvectors for exercise 4b."
+  }
+ ],
+ "blurts": [
+  {
+   "id": "bl-1",
+   "sourceId": "s-web-pigeonhole",
+   "topicIds": [
+    "t-cs220-pigeonhole"
+   ],
+   "recallText": "If there are more items than containers then some container has two items. Example with birthdays.",
+   "remembered": [
+    "item",
+    "container",
+    "birth"
+   ],
+   "missed": [
+    "generalised form",
+    "ceiling",
+    "contradiction",
+    "pigeon",
+    "hole"
+   ],
+   "score": 0.31,
+   "at": {
+    "ago": 2,
+    "time": "20:00"
+   }
+  },
+  {
+   "id": "bl-2",
+   "sourceId": "s-yt-bst",
+   "topicIds": [
+    "t-cs201-avl",
+    "t-cs201-bst"
+   ],
+   "recallText": "BST property: left smaller, right larger. Search follows one path. Delete has three cases, two children uses the successor. Sorted inserts make it a list.",
+   "remembered": [
+    "bst property",
+    "search",
+    "successor",
+    "delet",
+    "linked list"
+   ],
+   "missed": [
+    "balance factor",
+    "rotation",
+    "AVL",
+    "height"
+   ],
+   "score": 0.55,
+   "at": {
+    "ago": 1,
+    "time": "21:00"
+   }
+  }
+ ],
+ "gapSignals": [
+  {
+   "topicId": "t-cs220-pigeonhole",
+   "kind": "blurt_miss",
+   "strength": 0.8,
+   "at": {
+    "ago": 2,
+    "time": "20:00"
+   }
+  },
+  {
+   "topicId": "t-cs220-pigeonhole",
+   "kind": "blurt_miss",
+   "strength": 0.6,
+   "at": {
+    "ago": 2,
+    "time": "20:00"
+   }
+  },
+  {
+   "topicId": "t-cs201-avl",
+   "kind": "blurt_miss",
+   "strength": 0.7,
+   "at": {
+    "ago": 1,
+    "time": "21:00"
+   }
+  },
+  {
+   "topicId": "t-cs201-avl",
+   "kind": "blurt_miss",
+   "strength": 0.5,
+   "at": {
+    "ago": 1,
+    "time": "21:00"
+   }
+  },
+  {
+   "topicId": "t-cs220-strong",
+   "kind": "low_confidence",
+   "strength": 0.6,
+   "at": {
+    "ago": 3,
+    "time": "19:30"
+   }
+  }
+ ]
+}

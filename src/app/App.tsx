@@ -1,0 +1,127 @@
+import { Suspense, useCallback, useRef } from 'react';
+import { GraduationCap } from 'lucide-react';
+import { WorkspaceProvider, useWorkspace } from '@data/WorkspaceContext';
+import { Badge, Button, ErrorBanner, cn } from '@ui/index';
+import { MODULES, MODULE_KEYS, type ModuleKey } from './modules';
+import { UI_KEYS, usePanelSize, usePersistentString } from './persist';
+import { RouteErrorBoundary } from './RouteErrorBoundary';
+import { StorageBanners } from './StorageBanners';
+import { useDemoLoader } from './useDemoLoader';
+
+export function App() {
+  return (
+    <WorkspaceProvider>
+      <Shell />
+    </WorkspaceProvider>
+  );
+}
+
+const SIDEBAR = { fallback: 264, min: 200, max: 360 };
+
+function Shell() {
+  const [active, setActive] = usePersistentString<ModuleKey>(UI_KEYS.activeTab, 'planner', MODULE_KEYS);
+  const [sidebarWidth, setSidebarWidth] = usePanelSize('sidebar', SIDEBAR.fallback, SIDEBAR.min, SIDEBAR.max);
+  const { workspaceId, generation } = useWorkspace();
+  const goPlanner = useCallback(() => setActive('planner'), [setActive]);
+  const demo = useDemoLoader(goPlanner);
+  const current = MODULES.find((m) => m.key === active) ?? MODULES[0]!;
+
+  return (
+    <div className="flex h-full">
+      <nav aria-label="Modules" style={{ width: sidebarWidth }} className="flex shrink-0 flex-col border-r border-line bg-canvas">
+        <div className="flex items-center gap-2 px-5 py-5">
+          <GraduationCap size={20} className="text-gold" aria-hidden />
+          <span className="font-serif text-2xl tracking-wide">Razai</span>
+        </div>
+        <ul className="flex flex-1 flex-col gap-0.5 px-2">
+          {MODULES.map((m) => {
+            const Icon = m.icon;
+            const selected = m.key === active;
+            return (
+              <li key={m.key}>
+                <button
+                  type="button"
+                  onClick={() => setActive(m.key)}
+                  aria-current={selected ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded px-3 py-2 text-left text-sm transition-colors',
+                    selected ? 'bg-surface text-ink' : 'text-muted hover:bg-surface/60 hover:text-ink',
+                  )}
+                >
+                  <Icon size={16} className={selected ? 'text-gold' : undefined} aria-hidden />
+                  <span className="truncate">{m.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="border-t border-line px-5 py-4 text-xs text-muted">
+          Local-first. Data stays in this browser.
+        </div>
+      </nav>
+      <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-3">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl">{current.label}</h1>
+            <Badge tone={workspaceId === 'demo' ? 'gold' : 'neutral'}>
+              {workspaceId === 'demo' ? 'Demo Student' : 'My Workspace'}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-3">
+            {demo.lastElapsedMs !== null && (
+              <span className="font-mono text-xs text-muted">Seeded in {Math.round(demo.lastElapsedMs)} ms</span>
+            )}
+            <Button variant="primary" onClick={demo.load} busy={demo.busy}>
+              {workspaceId === 'demo' ? 'Reset Demo' : 'Load Demo Student'}
+            </Button>
+          </div>
+        </header>
+        <StorageBanners />
+        {demo.error && (
+          <div className="px-6 pt-4">
+            <ErrorBanner>Demo Student could not be loaded: {demo.error}</ErrorBanner>
+          </div>
+        )}
+        <main className="min-h-0 flex-1 overflow-auto px-6 py-6">
+          <RouteErrorBoundary key={`${current.key}:${workspaceId}:${generation}`} moduleLabel={current.label}>
+            <Suspense fallback={<p className="text-sm text-muted">Loading module…</p>}>
+              <current.Page />
+            </Suspense>
+          </RouteErrorBoundary>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function SidebarResizer({ width, onResize }: { width: number; onResize: (px: number) => void }) {
+  const start = useRef<{ x: number; w: number } | null>(null);
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize navigation"
+      aria-valuenow={width}
+      aria-valuemin={SIDEBAR.min}
+      aria-valuemax={SIDEBAR.max}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') onResize(width - 16);
+        if (e.key === 'ArrowRight') onResize(width + 16);
+      }}
+      onPointerDown={(e) => {
+        start.current = { x: e.clientX, w: width };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (start.current) onResize(start.current.w + e.clientX - start.current.x);
+      }}
+      onPointerUp={() => {
+        start.current = null;
+      }}
+      className="w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-gold/30"
+    />
+  );
+}
