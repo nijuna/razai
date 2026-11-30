@@ -155,3 +155,16 @@ export function projectGrade(
   }
   return result;
 }
+
+/** Default letter scale for new courses. */
+export const DEFAULT_GRADE_SCALE: GradeBand[] = [
+  { letter: 'A', minPct: 90 },
+  { letter: 'A-', minPct: 85 },
+  { letter: 'B+', minPct: 80 },
+  { letter: 'B', minPct: 75 },
+  { letter: 'B-', minPct: 70 },
+  { letter: 'C+', minPct: 65 },
+  { letter: 'C', minPct: 60 },
+  { letter: 'D', minPct: 50 },
+  { letter: 'F', minPct: 0 },
+];

@@ -86,3 +86,15 @@ describe('core/quickadd parseQuickAdd', () => {
     expect(parseQuickAdd('Office hours nov 2 9am', ny).deadline).toBe('2026-11-02T14:00:00.000Z');
   });
 });
+
+describe('core/quickadd segmentText', () => {
+  it('splits text into plain and highlighted segments that reassemble the input', async () => {
+    const { segmentText } = await import('./index');
+    const text = 'Finish lab report #CS201 90m !3 thursday 5pm';
+    const r = parseQuickAdd(text, ctx);
+    const segs = segmentText(text, r.spans);
+    expect(segs.map((s) => s.text).join('')).toBe(text);
+    expect(segs.filter((s) => s.kind).map((s) => s.kind)).toEqual(['course', 'duration', 'weight', 'date']);
+    expect(segmentText('plain', [])).toEqual([{ text: 'plain' }]);
+  });
+});

@@ -141,3 +141,22 @@ function buildTitle(text: string, spans: readonly TokenSpan[]): string {
   out += text.slice(cursor);
   return out.replace(/\s+/g, ' ').trim();
 }
+
+export interface TextSegment {
+  text: string;
+  kind?: TokenKind;
+}
+
+/** Split text into plain and token segments for inline highlighting. */
+export function segmentText(text: string, spans: readonly TokenSpan[]): TextSegment[] {
+  const out: TextSegment[] = [];
+  let cursor = 0;
+  for (const s of [...spans].sort((a, b) => a.start - b.start)) {
+    if (s.start < cursor) continue; // overlapping spans: keep the first
+    if (s.start > cursor) out.push({ text: text.slice(cursor, s.start) });
+    out.push({ text: text.slice(s.start, s.end), kind: s.kind });
+    cursor = s.end;
+  }
+  if (cursor < text.length) out.push({ text: text.slice(cursor) });
+  return out;
+}

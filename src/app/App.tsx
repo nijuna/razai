@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef } from 'react';
+import { Suspense, lazy, useCallback, useRef } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { WorkspaceProvider, useWorkspace } from '@data/WorkspaceContext';
 import { Badge, Button, ErrorBanner, cn } from '@ui/index';
@@ -15,6 +15,9 @@ export function App() {
     </WorkspaceProvider>
   );
 }
+
+// The dock is global (it keeps running across modules) but loads in its own chunk.
+const FocusDock = lazy(() => import('@features/planner/FocusDock'));
 
 const SIDEBAR = { fallback: 264, min: 200, max: 360 };
 
@@ -92,6 +95,9 @@ function Shell() {
           </RouteErrorBoundary>
         </main>
       </div>
+      <Suspense fallback={null}>
+        <FocusDock key={`${workspaceId}:${generation}`} />
+      </Suspense>
     </div>
   );
 }

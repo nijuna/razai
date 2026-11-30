@@ -655,3 +655,12 @@ Small deviations from the text above, recorded so the design matches the code:
 - **Quick-add (§5.4):** duration-shaped tokens (including invalid ones such as `0m`) are hidden from `chrono-node`, which otherwise reads them as relative times. `"in 2 hours"` is parsed as a 120-minute duration, not a date.
 - **Demo Student (§9):** the anchor week is the one whose Thursday is the first Thursday at least 2 days after today, so the overloaded day is always upcoming. History items (graded assessments, focus sessions, Blurting attempts, gap signals) are dated relative to today. Demo YouTube/web sources have no `url`: their transcripts are authored for the demo and must not be attributed to a real video. FSRS review history is added with task 17 and cached assistant responses with task 24.
 - **Cross-tab refresh (C6):** Dexie 4 `liveQuery` already propagates changes between tabs; Razai adds only the `versionchange`/`blocked` banners.
+
+### Version 1, tasks 8–12
+
+- **Drag and drop (§6):** `@dnd-kit/core` uses only the pointer sensor, with a 6 px activation distance so a click opens the block. The keyboard path is the edit dialog (Enter on a block): it edits date, start, end (30-minute steps), type, course, linked task, and the pinned flag. Moving a block by hand does not pin it.
+- **Focus Timer (§5.5):** the running timer state is stored in the `meta` table under `focusTimer`, not `localStorage`, so a session survives a reload. The dock is mounted in the app shell, so it keeps running across modules, and loads as its own chunk.
+- **Rebalance Apply/Undo:** `data/planner.ts` writes the diff in one transaction and returns an undo record (original versions of moved/removed blocks plus IDs of added blocks). Undo is kept in page state until Version 3 moves it into the Activity Log.
+- **Markdown (§6, V1.5):** a remark plugin turns `[[wikilinks]]` into links and `==cloze==` spans into `<mark>`. It never descends into code, inline code, math, or existing links. KaTeX runs with `trust: false`, `strict: 'ignore'`, `throwOnError: false`. There is no `rehype-raw`.
+- **KaTeX advisory:** `katex` is pinned to 0.19.1 through an npm `overrides` entry, because `rehype-katex` and `micromark-extension-math` otherwise pull in versions affected by GHSA-238p-pmpm-9mq7.
+

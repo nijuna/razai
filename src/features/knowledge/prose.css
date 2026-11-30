@@ -1,0 +1,36 @@
+/* Reading typography for rendered notes. Loaded with the Knowledge route only. */
+.prose-razai {
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 72ch;
+}
+.prose-razai > :first-child { margin-top: 0; }
+.prose-razai h1, .prose-razai h2, .prose-razai h3, .prose-razai h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 1.6em 0 0.5em;
+}
+.prose-razai h1 { font-size: 2em; }
+.prose-razai h2 { font-size: 1.5em; border-bottom: 1px solid var(--color-line); padding-bottom: 0.2em; }
+.prose-razai h3 { font-size: 1.2em; }
+.prose-razai p, .prose-razai ul, .prose-razai ol, .prose-razai table, .prose-razai pre, .prose-razai blockquote { margin: 0.8em 0; }
+.prose-razai ul { list-style: disc; padding-left: 1.4em; }
+.prose-razai ol { list-style: decimal; padding-left: 1.4em; }
+.prose-razai li + li { margin-top: 0.2em; }
+.prose-razai strong { color: #f3efe4; font-weight: 600; }
+.prose-razai a { color: var(--color-gold); text-decoration: underline; text-underline-offset: 2px; }
+.prose-razai blockquote { border-left: 2px solid var(--color-gold); padding-left: 1em; color: var(--color-muted); }
+.prose-razai code { font-family: var(--font-mono); font-size: 0.88em; background: #222; border: 1px solid var(--color-line); border-radius: 3px; padding: 0.05em 0.35em; }
+.prose-razai pre { background: #141414; border: 1px solid var(--color-line); border-radius: 4px; padding: 0.9em 1em; overflow-x: auto; }
+.prose-razai pre code { background: none; border: 0; padding: 0; font-size: 0.85em; }
+.prose-razai table { border-collapse: collapse; font-size: 0.92em; }
+.prose-razai th, .prose-razai td { border: 1px solid var(--color-line); padding: 0.35em 0.7em; text-align: left; }
+.prose-razai th { color: var(--color-muted); font-weight: 500; }
+.prose-razai mark { background: var(--color-gold-soft); color: var(--color-ink); padding: 0 0.15em; }
+.prose-razai hr { border: 0; border-top: 1px solid var(--color-line); margin: 1.6em 0; }
+.prose-razai .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; }
+.prose-razai .wikilink { color: var(--color-gold); border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 50%, transparent); cursor: pointer; }
+.prose-razai .wikilink:hover { border-bottom-color: var(--color-gold); }
+.prose-razai .wikilink-unresolved { color: var(--color-muted); border-bottom-style: dashed; }

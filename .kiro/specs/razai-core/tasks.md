@@ -54,30 +54,30 @@ Rules for every task:
   - [x] 7.4 Tests: determinism for a fixed `now`; P-07 (Thursday `OVERLOAD`) as the first seed invariant. The remaining seed invariants are added in tasks 17 and 22.
   - _Requirements: V1.1_
 
-- [ ] 8. Curriculum & Assessment UI `P0`
-  - [ ] 8.1 Course list and create/edit forms; syllabus topic checklist with `covered` toggle and keywords.
-  - [ ] 8.2 Assessment table (weight, due date, score) and the Grade Projection panel with What-If sliders and a target-grade solver showing feasibility.
+- [x] 8. Curriculum & Assessment UI `P0`
+  - [x] 8.1 Course list and create/edit forms; syllabus topic checklist with `covered` toggle and keywords.
+  - [x] 8.2 Assessment table (weight, due date, score) and the Grade Projection panel with What-If sliders and a target-grade solver showing feasibility.
   - _Requirements: V1.2_
 
-- [ ] 9. Academic Planner & Load Balancer UI `P0`
-  - [ ] 9.1 Week grid with 30-minute snap and a CLI band badge per day (`LIGHT | BALANCED | HIGH | OVERLOAD`).
-  - [ ] 9.2 Drag-and-drop with `@dnd-kit/core` `P2`; the fallback is an edit dialog with time fields `P0`.
-  - [ ] 9.3 Quick-add bar with inline token highlighting.
-  - [ ] 9.4 Rebalance button → diff preview (moved, added, unscheduled with reasons) → Apply / Undo; Interleaved Study Block toggle saved in Settings.
-  - [ ] 9.5 Per-weekday capacity settings.
+- [x] 9. Academic Planner & Load Balancer UI `P0`
+  - [x] 9.1 Week grid with 30-minute snap and a CLI band badge per day (`LIGHT | BALANCED | HIGH | OVERLOAD`).
+  - [x] 9.2 Drag-and-drop with `@dnd-kit/core` `P2`; the fallback is an edit dialog with time fields `P0`.
+  - [x] 9.3 Quick-add bar with inline token highlighting.
+  - [x] 9.4 Rebalance button → diff preview (moved, added, unscheduled with reasons) → Apply / Undo; Interleaved Study Block toggle saved in Settings.
+  - [x] 9.5 Per-weekday capacity settings.
   - _Requirements: V1.3_
 
-- [ ] 10. Focus Timer + Zeigarnik Hook `P0`
-  - [ ] 10.1 Implement the `core/planner/focus.ts` state machine based on wall-clock time; tests P-18 and P-19. _§5.5_
-  - [ ] 10.2 Timer dock with `25/5` and `50/10` presets; the "Next micro-step" one-line prompt on focus end, saved to the `FocusSession`; the last micro-step shows on the next session start.
+- [x] 10. Focus Timer + Zeigarnik Hook `P0`
+  - [x] 10.1 Implement the `core/planner/focus.ts` state machine based on wall-clock time; tests P-18 and P-19. _§5.5_
+  - [x] 10.2 Timer dock with `25/5` and `50/10` presets; the "Next micro-step" one-line prompt on focus end, saved to the `FocusSession`; the last micro-step shows on the next session start.
   - _Requirements: V1.4_
 
-- [ ] 11. Markdown + KaTeX Workspace `P0`
-  - [ ] 11.1 Implement `core/notes` `extractWikilinks` and `resolveLinks`; tests P-22 and code-fence exclusion. _§5.6_
-  - [ ] 11.2 Note list and a split editor/preview using `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` (no `rehype-raw`; KaTeX `trust: false`); wikilinks are clickable, and unresolved links offer "Create note"; backlinks panel.
+- [x] 11. Markdown + KaTeX Workspace `P0`
+  - [x] 11.1 Implement `core/notes` `extractWikilinks` and `resolveLinks`; tests P-22 and code-fence exclusion. _§5.6_
+  - [x] 11.2 Note list and a split editor/preview using `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` (no `rehype-raw`; KaTeX `trust: false`); wikilinks are clickable, and unresolved links offer "Create note"; backlinks panel.
   - _Requirements: V1.5_
 
-- [ ] 12. **Version 1 gate** — run `npm run lint && npm test`; manually walk Demo Student → Curriculum → Planner (rebalance the overloaded Thursday) → Focus Timer → Notes.
+- [x] 12. **Version 1 gate** — run `npm run lint && npm test`; manually walk Demo Student → Curriculum → Planner (rebalance the overloaded Thursday) → Focus Timer → Notes.
 
 ---
 
