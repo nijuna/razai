@@ -9,6 +9,7 @@ import type {
   Assessment,
   Block,
   BlurtAttempt,
+  Card,
   ConceptGapSignal,
   Course,
   DayKey,
@@ -17,6 +18,8 @@ import type {
   MetaRecord,
   Note,
   RecoveryItem,
+  ReviewLog,
+  ReviewRating,
   Settings,
   Source,
   SourceSegment,
@@ -24,6 +27,8 @@ import type {
   Task,
 } from '@core/types';
 import { MINUTE_MS, addDays, toDayKey, toISO, toMs, weekdayOf, zonedTimeToMs } from '@core/time';
+import { extractCards } from '@core/notes';
+import { newCardState, review } from '@core/fsrs';
 import fixturesJson from './fixtures/demo-student.json';
 import type { DemoFixtures, FixtureSegment, RelTime } from './fixtureTypes';
 import { defaultSettings } from '../settings';
@@ -45,11 +50,35 @@ export interface SeedBundle {
   sources: Source[];
   segments: SourceSegment[];
   recovery: RecoveryItem[];
+  cards: Card[];
+  reviews: ReviewLog[];
   blurts: BlurtAttempt[];
   gapSignals: ConceptGapSignal[];
   settings: Settings;
   meta: MetaRecord[];
 }
+
+/** Notes that are also added to the Notebook as sources. */
+const DEMO_NOTE_SOURCES = ['n-hash', 'n-induction'];
+
+/** Review histories as [days ago, rating] pairs, cycled across cards. */
+const REVIEW_PATTERNS: [number, ReviewRating][][] = [
+  [],
+  [[6, 3]],
+  [
+    [12, 3],
+    [8, 3],
+  ],
+  // Easy graduates a new card to Review; Again two days ago is then a lapse.
+  [
+    [16, 4],
+    [2, 1],
+  ],
+  [
+    [20, 3],
+    [14, 4],
+  ],
+];
 
 /** Weeks of recurring classes to expand around the anchor week. */
 const CLASS_WEEK_OFFSETS = [-1, 0, 1] as const;
@@ -162,6 +191,32 @@ export function generateDemoStudent(now: ISO, timeZone: string): SeedBundle {
     };
   });
 
+  // Two notes are also Notebook sources, so Notebook Chat can cite [[Note]] excerpts.
+  for (const noteId of DEMO_NOTE_SOURCES) {
+    const n = notes.find((x) => x.id === noteId);
+    if (n) sources.push({ id: `src-note-${n.id}`, kind: 'note', title: n.title, noteId: n.id, courseId: n.courseId, topicIds: [...n.topicIds], status: 'ready', ...stamp });
+  }
+
+  // Flashcards from note text, with a replayed review history so the queue is realistic:
+  // some new, some reviewed and due later, some lapsed and due soon.
+  const cards: Card[] = [];
+  const reviews: ReviewLog[] = [];
+  let k = 0;
+  for (const n of notes) {
+    for (const c of extractCards(n)) {
+      const history = REVIEW_PATTERNS[k % REVIEW_PATTERNS.length]!;
+      let fsrs = newCardState(toISO(toMs(now) - 30 * 86_400_000));
+      history.forEach(([ago, rating], i) => {
+        const when = toISO(zonedTimeToMs(addDays(today, -ago), 18 * 60 + i, timeZone));
+        fsrs = review(fsrs, rating, when).state;
+        reviews.push({ id: `rv-${c.id}-${i}`, cardId: c.id, rating, reviewedAt: when });
+      });
+      if (history.length === 0) fsrs = newCardState(now);
+      cards.push({ ...c, fsrs, createdAt: now, updatedAt: now });
+      k++;
+    }
+  }
+
   const blurts: BlurtAttempt[] = fixtures.blurts.map((b) => ({ ...b, at: at(b.at) }));
   const gapSignals: ConceptGapSignal[] = fixtures.gapSignals.map((g) => ({ ...g, at: at(g.at) }));
 
@@ -188,6 +243,8 @@ export function generateDemoStudent(now: ISO, timeZone: string): SeedBundle {
     sources,
     segments,
     recovery,
+    cards,
+    reviews,
     blurts,
     gapSignals,
     settings,

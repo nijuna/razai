@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { FilePlus2, Link2, Network, Search, Trash2 } from 'lucide-react';
 import type { Course, Note } from '@core/types';
 import { extractWikilinks, findBacklinks, normaliseTitle, resolveLinks, titleIndex } from '@core/notes';
@@ -8,6 +8,13 @@ import { Badge, Button, Card, Dialog, EmptyState, Input, Select, Tabs, Textarea,
 import { useDebouncedCallback } from '@features/common/useDebounced';
 import { newId } from '@features/common/time';
 import { MarkdownView } from './MarkdownView';
+import { syncCardsForNote } from '@data/cards';
+import { useNavIntent, useNavigate } from '@app/navigation';
+import type { GraphNode } from '@core/graph';
+
+// d3-force and the canvas view load only when the Concept Graph tab opens.
+const ConceptGraphView = lazy(() => import('./ConceptGraphView'));
+type PageTab = 'notes' | 'graph';
 
 type ViewMode = 'edit' | 'split' | 'preview';
 const MODES = [
@@ -22,6 +29,19 @@ export default function KnowledgePage() {
   const courses = useDbQuery((d) => d.courses.toArray());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [pageTab, setPageTab] = useState<PageTab>('notes');
+  const navigate = useNavigate();
+  useNavIntent('knowledge', (i) => {
+    setSelectedId(i.noteId);
+    setPageTab('notes');
+  });
+  const openNode = (n: GraphNode) => {
+    if (n.kind === 'note') {
+      setSelectedId(n.refId);
+      setPageTab('notes');
+    } else if (n.kind === 'source') navigate({ module: 'notebook', sourceId: n.refId });
+    else if (n.courseId) navigate({ module: 'curriculum', courseId: n.courseId });
+  };
 
   const sorted = useMemo(() => [...(notes ?? [])].sort((a, b) => a.title.localeCompare(b.title)), [notes]);
   useEffect(() => {
@@ -67,8 +87,32 @@ export default function KnowledgePage() {
   }
   const selected = sorted.find((n) => n.id === selectedId);
   const courseMap = new Map(courses.map((c) => [c.id, c]));
+  const tabs = (
+    <Tabs<PageTab>
+      items={[
+        { key: 'notes', label: 'Notes' },
+        { key: 'graph', label: 'Concept Graph' },
+      ]}
+      value={pageTab}
+      onChange={setPageTab}
+      label="Knowledge Repository views"
+    />
+  );
+
+  if (pageTab === 'graph') {
+    return (
+      <div className="flex flex-col gap-4">
+        {tabs}
+        <Suspense fallback={<p className="text-sm text-muted">Loading graph…</p>}>
+          <ConceptGraphView onOpen={openNode} />
+        </Suspense>
+      </div>
+    );
+  }
 
   return (
+    <div className="flex flex-col gap-4">
+    {tabs}
     <div className="grid h-full gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="flex min-h-0 flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -121,6 +165,7 @@ export default function KnowledgePage() {
         />
       )}
     </div>
+    </div>
   );
 }
 
@@ -141,8 +186,15 @@ function NoteEditor({ note, notes, courses, onOpen, onCreate, onDeleted }: Edito
   const [status, setStatus] = useState<'saved' | 'pending'>('saved');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const { db } = useWorkspace();
   const persist = useDebouncedCallback((changes: Partial<Pick<Note, 'title' | 'body'>>) => {
-    void repos.notes.update(note.id, changes).then(() => setStatus('saved'));
+    void repos.notes
+      .update(note.id, changes)
+      .then(async () => {
+        // Keep flashcards in step with ==cloze== and Q::A lines (review history is kept by card ID).
+        if (changes.body !== undefined) await syncCardsForNote(db, { ...note, body: changes.body }, new Date().toISOString());
+      })
+      .then(() => setStatus('saved'));
   }, 500);
 
   // Resolution and backlinks use the live draft for this note and stored text for the others.

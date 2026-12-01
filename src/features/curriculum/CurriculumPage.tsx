@@ -14,6 +14,9 @@ import { AssessmentDialog } from './AssessmentDialog';
 import { AssessmentTable } from './AssessmentTable';
 import { GradeProjectionPanel } from './GradeProjectionPanel';
 import { TopicChecklist } from './TopicChecklist';
+import { ConceptGapsCard } from './ConceptGapsCard';
+import { useConceptGraph } from '@features/common/useConceptGraph';
+import { useNavIntent } from '@app/navigation';
 
 export default function CurriculumPage() {
   const { db } = useWorkspace();
@@ -24,6 +27,7 @@ export default function CurriculumPage() {
   const [confirmDelete, setConfirmDelete] = useState<Course | null>(null);
 
   const sorted = useMemo(() => [...(courses ?? [])].sort((a, b) => a.code.localeCompare(b.code)), [courses]);
+  useNavIntent('curriculum', (i) => setSelectedId(i.courseId));
   useEffect(() => {
     if (sorted.length && !sorted.some((c) => c.id === selectedId)) setSelectedId(sorted[0]!.id);
   }, [sorted, selectedId]);
@@ -144,7 +148,9 @@ function CourseDetail({ course, onEdit, onDelete }: { course: Course; onEdit: ()
   const settings = useSettings();
   const assessments = useDbQuery((d) => d.assessments.where('courseId').equals(course.id).toArray(), [course.id]);
   const topics = useDbQuery((d) => d.topics.where('courseId').equals(course.id).sortBy('order'), [course.id]);
-  const gapTopicIds = useDbQuery(async (d) => new Set((await d.gapSignals.toArray()).map((g) => g.topicId)));
+  const concept = useConceptGraph();
+  const courseGaps = useMemo(() => (concept?.gaps ?? []).filter((g) => g.courseId === course.id), [concept, course.id]);
+  const gapTopicIds = useMemo(() => new Set(courseGaps.map((g) => g.topicId)), [courseGaps]);
   const [dialog, setDialog] = useState<{ open: boolean; assessment?: Assessment }>({ open: false });
 
   // What-if values and the target are edited locally for instant feedback and persisted after a pause.
@@ -208,9 +214,10 @@ function CourseDetail({ course, onEdit, onDelete }: { course: Course; onEdit: ()
             onEdit={(a) => setDialog({ open: true, assessment: a })}
             onDelete={(a) => void repos.assessments.delete(a.id)}
           />
-          <TopicChecklist courseId={course.id} topics={topics} gapTopicIds={gapTopicIds ?? new Set()} />
+          <TopicChecklist courseId={course.id} topics={topics} gapTopicIds={gapTopicIds} />
         </div>
         <div className="flex flex-col gap-6">
+          <ConceptGapsCard gaps={courseGaps} />
           <GradeProjectionPanel
             projection={projection}
             targetPct={target}

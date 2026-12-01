@@ -119,6 +119,8 @@ export interface Source extends Timestamps {
   kind: SourceKind;
   title: string;
   url?: string;
+  /** For `kind: 'note'`: the note whose current text is indexed (segments are derived, not stored). */
+  noteId?: ID;
   courseId?: ID;
   topicIds: ID[];
   status: 'ready' | 'error';
@@ -189,6 +191,8 @@ export interface BlurtAttempt {
 export interface ConceptGapSignal {
   /** Auto-increment key assigned by IndexedDB. */
   seq?: number;
+  /** Idempotency key of the rule output that created this signal; used by Undo. */
+  sourceKey?: string;
   topicId: ID;
   kind: 'blurt_miss' | 'low_confidence' | 'card_lapse';
   strength: number;
@@ -210,6 +214,30 @@ export interface RecoveryItem extends Timestamps {
   pinned: boolean;
   status: 'planned' | 'in_progress' | 'done';
   progress?: string;
+  /** When a workout was done or an item finished. */
+  doneAt?: ISO;
+  /** Optional link to the provider page. */
+  url?: string;
+  subtitle?: string;
+}
+
+/** A Recovery Break unlocked by completed focus sessions (design §5.11). */
+export interface RecoveryBreak {
+  id: ID;
+  day: DayKey;
+  minutes: number;
+  grantedAt: ISO;
+  sessionIds: ID[];
+  usedAt?: ISO;
+}
+
+/** A per-day reduction of focused-work capacity, e.g. for a pinned live match. */
+export interface CapacityAdjustment {
+  id: ID;
+  day: DayKey;
+  /** Minutes removed from the weekday capacity. */
+  minutes: number;
+  reason: string;
 }
 
 export type AssistantMode = 'socratic' | 'simplifier' | 'practice' | 'schedule';
@@ -226,16 +254,24 @@ export interface AssistantTurn {
   cached: boolean;
 }
 
+/** Module that an Activity Log entry belongs to, for filtering. */
+export type ActivityModule = 'curriculum' | 'planner' | 'notebook' | 'knowledge' | 'leisure' | 'assistant';
+
 /**
- * Activity Log entry. `effects` / `undo` hold `Effect` values from `core/rules`
- * (Version 3); typed loosely here so the schema exists from Version 1.
+ * Activity Log entry (design §5.12). `effects` / `undo` hold `Effect` values
+ * from `core/rules`; typed loosely here to avoid a types → rules import cycle.
  */
 export interface ActivityEntry {
   id: ID;
   at: ISO;
+  /** Event type that caused the entry, or `user` / `ai` for confirmed actions. */
   cause: string;
   rule: string;
+  module: ActivityModule;
+  origin: 'rule' | 'user' | 'ai';
   summary: string;
+  /** Idempotency key. Persistent rules never re-apply a key that is already logged. */
+  key?: string;
   effects: unknown[];
   undo?: unknown[];
   undone: boolean;

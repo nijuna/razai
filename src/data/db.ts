@@ -9,12 +9,14 @@ import type {
   AssistantTurn,
   BlurtAttempt,
   Block,
+  CapacityAdjustment,
   Card,
   ConceptGapSignal,
   Course,
   FocusSession,
   MetaRecord,
   Note,
+  RecoveryBreak,
   RecoveryItem,
   ReviewLog,
   SecretRecord,
@@ -30,7 +32,7 @@ export type WorkspaceId = 'user' | 'demo';
 export const WORKSPACE_IDS: readonly WorkspaceId[] = ['user', 'demo'];
 export const dbNameFor = (id: WorkspaceId): string => `razai-${id}`;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class RazaiDB extends Dexie {
   courses!: EntityTable<Course, 'id'>;
@@ -52,6 +54,8 @@ export class RazaiDB extends Dexie {
   settings!: EntityTable<Settings, 'id'>;
   secrets!: EntityTable<SecretRecord, 'provider'>;
   meta!: EntityTable<MetaRecord, 'key'>;
+  breaks!: EntityTable<RecoveryBreak, 'id'>;
+  capacity!: EntityTable<CapacityAdjustment, 'id'>;
 
   readonly workspaceId: WorkspaceId;
 
@@ -79,6 +83,14 @@ export class RazaiDB extends Dexie {
       settings: 'id',
       secrets: 'provider',
       meta: 'key',
+    });
+    // v2 (Version 3): Activity Log keys for idempotency, gap-signal keys for Undo,
+    // Recovery Breaks, and per-day capacity adjustments. Additive only; no data migration.
+    this.version(2).stores({
+      activity: 'id, at, key',
+      gapSignals: '++seq, topicId, sourceKey',
+      breaks: 'id, day',
+      capacity: 'id, day',
     });
     // Future versions: add `this.version(N).stores({...}).upgrade(tx => ...)` here.
 
@@ -113,6 +125,8 @@ export const DATA_TABLES = [
   'assistant',
   'settings',
   'meta',
+  'breaks',
+  'capacity',
 ] as const satisfies readonly (keyof RazaiDB)[];
 
 export type DataTableName = (typeof DATA_TABLES)[number];

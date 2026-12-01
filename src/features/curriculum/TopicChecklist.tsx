@@ -42,7 +42,7 @@ export function TopicChecklist({ courseId, topics, gapTopicIds }: Props) {
                 onChange={(e) => void repos.topics.update(t.id, { covered: e.target.checked })}
               />
               <span className={t.covered ? 'text-ink' : 'text-muted'}>{t.title}</span>
-              {gapTopicIds.has(t.id) && <Badge tone="overload">Gap signal</Badge>}
+              {gapTopicIds.has(t.id) && <Badge tone="overload">Concept Gap</Badge>}
               <div className="ml-auto flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                 <Button
                   size="sm"

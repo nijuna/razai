@@ -3,6 +3,8 @@ import { computeDailyLoad } from '@core/load';
 import { capacityForDays, rebalance } from '@core/planner';
 import { addDays, toDayKey, toMs, weekdayOf } from '@core/time';
 import { demoAnchorMonday, generateDemoStudent, type SeedBundle } from './demoStudent';
+import { dueCards } from '@core/fsrs';
+import { buildConceptGraph, detectConceptGaps } from '@core/graph';
 
 const TZ = 'Asia/Karachi';
 // Monday 26 October 2026, 08:00 local.
@@ -138,4 +140,25 @@ describe('Demo Student generator', () => {
       expect(dayLoad(b, out.blocks).band).not.toBe('OVERLOAD');
     }
   });
+
+  it('has at least one flashcard due today, with review history (design §9)', () => {
+    const b = generateDemoStudent(NOW, TZ);
+    expect(b.cards.length).toBeGreaterThanOrEqual(10);
+    expect(dueCards(b.cards, NOW).length).toBeGreaterThanOrEqual(1);
+    expect(b.cards.some((c) => c.fsrs.lapses > 0)).toBe(true);
+    expect(b.cards.some((c) => Date.parse(c.fsrs.due) > Date.parse(NOW) + 86_400_000)).toBe(true);
+    const ids = new Set(b.cards.map((c) => c.id));
+    for (const r of b.reviews) expect(ids).toContain(r.cardId);
+  });
+
+  it('has at least two Concept Gaps, one with an assessment due within 14 days (design §9)', () => {
+    const b = generateDemoStudent(NOW, TZ);
+    const graph = buildConceptGraph({ notes: b.notes, sources: b.sources, topics: b.topics });
+    const gaps = detectConceptGaps({ topics: b.topics, graph, gapSignals: b.gapSignals, assessments: b.assessments, now: NOW });
+    expect(gaps.length).toBeGreaterThanOrEqual(2);
+    expect(gaps.some((g) => g.dueSoonAssessmentId)).toBe(true);
+    // The two Blurting-driven gaps are present.
+    expect(gaps.map((g) => g.topicId)).toEqual(expect.arrayContaining(['t-cs220-pigeonhole', 't-cs201-avl']));
+  });
 });
+

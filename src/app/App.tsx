@@ -7,6 +7,7 @@ import { UI_KEYS, usePanelSize, usePersistentString } from './persist';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 import { StorageBanners } from './StorageBanners';
 import { useDemoLoader } from './useDemoLoader';
+import { NavigationProvider } from './navigation';
 
 export function App() {
   return (
@@ -30,6 +31,7 @@ function Shell() {
   const current = MODULES.find((m) => m.key === active) ?? MODULES[0]!;
 
   return (
+    <NavigationProvider setActive={setActive}>
     <div className="flex h-full">
       <nav aria-label="Modules" style={{ width: sidebarWidth }} className="flex shrink-0 flex-col border-r border-line bg-canvas">
         <div className="flex items-center gap-2 px-5 py-5">
@@ -99,6 +101,7 @@ function Shell() {
         <FocusDock key={`${workspaceId}:${generation}`} />
       </Suspense>
     </div>
+    </NavigationProvider>
   );
 }
 

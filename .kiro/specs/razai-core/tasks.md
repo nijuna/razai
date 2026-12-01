@@ -83,56 +83,56 @@ Rules for every task:
 
 ## Version 2 — Source Notebook, YouTube, Active Recall & Concept Graph (Day 2)
 
-- [ ] 13. Stateless server foundation `P0`
-  - [ ] 13.1 `server/index.ts` `createApp()`: `helmet`, CORS allowlist from `ALLOWED_ORIGINS`, JSON limit, rate limits, a redacting logger, and the structured error handler; `GET /api/health`. _§7.3_
-  - [ ] 13.2 `shared/api.ts` zod schemas for every route and the `ApiErrorCode` union; `data/api.ts` client returning `Result<T, ApiError>`. _§7.1, §13_
-  - [ ] 13.3 `server/lib/ssrf.ts` + `safeFetch.ts`: scheme/port/userinfo checks, hostname normalisation, DNS resolution with an all-addresses check, the full IPv4/IPv6 block list including mapped forms and non-decimal literals, pinned-IP connection, manual redirects (max 3, each re-validated), timeout, and size cap. _§7.2, C11_
-  - [ ] 13.4 Tests: a table of at least 30 blocked/allowed inputs, redirect-to-private with a mocked resolver, oversize response, timeout, and a test that the logger redacts `X-User-Key`.
+- [x] 13. Stateless server foundation `P0`
+  - [x] 13.1 `server/index.ts` `createApp()`: `helmet`, CORS allowlist from `ALLOWED_ORIGINS`, JSON limit, rate limits, a redacting logger, and the structured error handler; `GET /api/health`. _§7.3_
+  - [x] 13.2 `shared/api.ts` zod schemas for every route and the `ApiErrorCode` union; `data/api.ts` client returning `Result<T, ApiError>`. _§7.1, §13_
+  - [x] 13.3 `server/lib/ssrf.ts` + `safeFetch.ts`: scheme/port/userinfo checks, hostname normalisation, DNS resolution with an all-addresses check, the full IPv4/IPv6 block list including mapped forms and non-decimal literals, pinned-IP connection, manual redirects (max 3, each re-validated), timeout, and size cap. _§7.2, C11_
+  - [x] 13.4 Tests: a table of at least 30 blocked/allowed inputs, redirect-to-private with a mocked resolver, oversize response, timeout, and a test that the logger redacts `X-User-Key`.
   - _Requirements: V2.1, V4.2_
 
-- [ ] 14. Source ingestion `P0`
-  - [ ] 14.1 `POST /api/intake/web`: `safeFetch` → `linkedom` → `Readability` → `turndown` → sections; return `READABILITY_EMPTY` when the result is under 200 characters.
-  - [ ] 14.2 `POST /api/intake/pdf`: `multer` memory storage (15 MB limit), magic-byte check, `pdf-parse` v2 per-page text, and `PDF_NO_TEXT_LAYER` for empty text.
-  - [ ] 14.3 `POST /api/media/youtube`: URL allowlist and video ID extraction; English-first transcript selection; segments with `startSec`; `YOUTUBE_TRANSCRIPT_UNAVAILABLE` on failure. _C3_
-  - [ ] 14.4 Route tests with `supertest` and mocked upstreams for every success and error code. Each failure must return the error envelope and never a success built from the bare URL or filename.
-  - [ ] 14.5 Notebook UI: add source (YouTube / PDF / Web / existing Note) plus "Paste transcript"; a source reader with locators; an error badge for failed sources; a "Server unavailable" state.
+- [x] 14. Source ingestion `P0`
+  - [x] 14.1 `POST /api/intake/web`: `safeFetch` → `linkedom` → `Readability` → `turndown` → sections; return `READABILITY_EMPTY` when the result is under 200 characters.
+  - [x] 14.2 `POST /api/intake/pdf`: `multer` memory storage (15 MB limit), magic-byte check, `pdf-parse` v2 per-page text, and `PDF_NO_TEXT_LAYER` for empty text.
+  - [x] 14.3 `POST /api/media/youtube`: URL allowlist and video ID extraction; English-first transcript selection; segments with `startSec`; `YOUTUBE_TRANSCRIPT_UNAVAILABLE` on failure. _C3_
+  - [x] 14.4 Route tests with `supertest` and mocked upstreams for every success and error code. Each failure must return the error envelope and never a success built from the bare URL or filename.
+  - [x] 14.5 Notebook UI: add source (YouTube / PDF / Web / existing Note) plus "Paste transcript"; a source reader with locators; an error badge for failed sources; a "Server unavailable" state.
   - _Requirements: V2.1_
 
-- [ ] 15. Search and Notebook Chat (`core/search`) `P0`
-  - [ ] 15.1 Implement `tokenize`, `chunk`, `buildIndex`, `search` (BM25), and `formatCitation`. _§5.8_
-  - [ ] 15.2 Tests: P-26 (property), P-27, P-28, P-29.
-  - [ ] 15.3 Notebook Chat scoped to the selected sources: the offline "Ranked excerpts" answer with clickable citations that jump to the YouTube timestamp (embedded `youtube-nocookie` player), the PDF page, or the note heading. With a key, the answer is generated from fenced top-k chunks and must cite them (wired up in task 24).
+- [x] 15. Search and Notebook Chat (`core/search`) `P0`
+  - [x] 15.1 Implement `tokenize`, `chunk`, `buildIndex`, `search` (BM25), and `formatCitation`. _§5.8_
+  - [x] 15.2 Tests: P-26 (property), P-27, P-28, P-29.
+  - [x] 15.3 Notebook Chat scoped to the selected sources: the offline "Ranked excerpts" answer with clickable citations that jump to the YouTube timestamp (embedded `youtube-nocookie` player), the PDF page, or the note heading. With a key, the answer is generated from fenced top-k chunks and must cite them (wired up in task 24).
   - _Requirements: V2.2_
 
-- [ ] 16. Blurting Mode (`core/recall`) `P0`
-  - [ ] 16.1 Implement `extractKeyTerms`, `diffRecall` (stems + Levenshtein ≤ 1 for stems of 6+ characters), and `missesToGapSignals`. _§5.9_
-  - [ ] 16.2 Tests: P-30, P-31, P-32, P-33 (property).
-  - [ ] 16.3 Blurting UI: hide source → recall textarea → scored diff view (green remembered, red missed); save the `BlurtAttempt`; the event is emitted in task 22.
+- [x] 16. Blurting Mode (`core/recall`) `P0`
+  - [x] 16.1 Implement `extractKeyTerms`, `diffRecall` (stems + Levenshtein ≤ 1 for stems of 6+ characters), and `missesToGapSignals`. _§5.9_
+  - [x] 16.2 Tests: P-30, P-31, P-32, P-33 (property).
+  - [x] 16.3 Blurting UI: hide source → recall textarea → scored diff view (green remembered, red missed); save the `BlurtAttempt`; the event is emitted in task 22.
   - _Requirements: V2.3_
 
-- [ ] 17. FSRS Spaced Repetition (`core/notes` cards + `core/fsrs`) `P0`
-  - [ ] 17.1 Implement `extractCards` for `==cloze==` and `Q::A` with stable IDs; tests P-20 and P-21. _§5.6_
-  - [ ] 17.2 Implement the `ts-fsrs` adapter (`newCardState`, `review`, `dueCards`, `toReviewTasks`); tests P-23, P-24 (property), P-25. _§5.7, D2_
-  - [ ] 17.3 Review UI (show front → reveal → rate Again/Hard/Good/Easy) and a due count badge. Review tasks appear in the Planner through rule `notes.cardsToPlanner` (task 22).
+- [x] 17. FSRS Spaced Repetition (`core/notes` cards + `core/fsrs`) `P0`
+  - [x] 17.1 Implement `extractCards` for `==cloze==` and `Q::A` with stable IDs; tests P-20 and P-21. _§5.6_
+  - [x] 17.2 Implement the `ts-fsrs` adapter (`newCardState`, `review`, `dueCards`, `toReviewTasks`); tests P-23, P-24 (property), P-25. _§5.7, D2_
+  - [x] 17.3 Review UI (show front → reveal → rate Again/Hard/Good/Easy) and a due count badge. Review tasks appear in the Planner through rule `notes.cardsToPlanner` (task 22).
   - _Requirements: V2.3_
 
-- [ ] 18. Concept Graph & Concept Gaps (`core/graph`) `P0`
-  - [ ] 18.1 Implement `buildConceptGraph` and `detectConceptGaps` with decay and severity. _§5.10_
-  - [ ] 18.2 Tests: P-34, P-35, P-36.
-  - [ ] 18.3 Canvas graph using `d3-force` (lazy-loaded): node types by shape, gap nodes in red, click to open the item, zoom/pan, and a legend. Add a Concept Gaps list to Curriculum course detail.
+- [x] 18. Concept Graph & Concept Gaps (`core/graph`) `P0`
+  - [x] 18.1 Implement `buildConceptGraph` and `detectConceptGaps` with decay and severity. _§5.10_
+  - [x] 18.2 Tests: P-34, P-35, P-36.
+  - [x] 18.3 Canvas graph using `d3-force` (lazy-loaded): node types by shape, gap nodes in red, click to open the item, zoom/pan, and a legend. Add a Concept Gaps list to Curriculum course detail.
   - _Requirements: V2.5_
 
-- [ ] 19. SQ3R Reader and Feynman Workbench `P1`
-  - [ ] 19.1 SQ3R five-step stepper per source; Recite reuses Blurting; Review drafts `Q::A` cards from the user's questions. _§6_ `P2`
-  - [ ] 19.2 Feynman four-step workbench with the deterministic jargon and sentence-length check in `core/recall/feynman.ts`, with tests. _§6_
+- [x] 19. SQ3R Reader and Feynman Workbench `P1`
+  - [x] 19.1 SQ3R five-step stepper per source; Recite reuses Blurting; Review drafts `Q::A` cards from the user's questions. _§6_ `P2`
+  - [x] 19.2 Feynman four-step workbench with the deterministic jargon and sentence-length check in `core/recall/feynman.ts`, with tests. _§6_
   - _Requirements: V2.3_
 
-- [ ] 20. Audio Overview `P1`
-  - [ ] 20.1 Deterministic briefing and dialogue script builder in `core/recall/audioScript.ts`, with tests.
-  - [ ] 20.2 Web Speech playback with voice detection, a two-voice dialogue when two or more voices exist, and a transcript fallback when no voices exist (C14). Dialogue mode `P2`.
+- [x] 20. Audio Overview `P1`
+  - [x] 20.1 Deterministic briefing and dialogue script builder in `core/recall/audioScript.ts`, with tests.
+  - [x] 20.2 Web Speech playback with voice detection, a two-voice dialogue when two or more voices exist, and a transcript fallback when no voices exist (C14). Dialogue mode `P2`.
   - _Requirements: V2.4_
 
-- [ ] 21. **Version 2 gate** — run `npm run lint && npm test`; with the server stopped, confirm the Demo Student Notebook chat, Blurting, Review, and Graph all work.
+- [x] 21. **Version 2 gate** — run `npm run lint && npm test`; with the server stopped, confirm the Demo Student Notebook chat, Blurting, Review, and Graph all work.
 
 ---
 

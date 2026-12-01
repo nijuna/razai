@@ -6,6 +6,7 @@ import Dexie from 'dexie';
 import type { ISO } from '@core/types';
 import { dbNameFor } from '../db';
 import { getDb, releaseDb } from '../workspace';
+import { syncReviewTasks } from '../cards';
 
 export interface LoadDemoResult {
   anchorMonday: string;
@@ -36,12 +37,17 @@ export async function loadDemoStudent(now: ISO, timeZone: string, clockMs: () =>
       db.sources.bulkPut(bundle.sources),
       db.segments.bulkPut(bundle.segments),
       db.recovery.bulkPut(bundle.recovery),
+      db.cards.bulkPut(bundle.cards),
+      db.reviews.bulkPut(bundle.reviews),
       db.blurts.bulkPut(bundle.blurts),
       db.gapSignals.bulkAdd(bundle.gapSignals),
       db.settings.put(bundle.settings),
       db.meta.bulkPut(bundle.meta),
     ]);
   });
+
+  // FSRS reviews become Planner tasks (design §5.7).
+  await syncReviewTasks(db, now, timeZone);
 
   const counts: Record<string, number> = {};
   for (const t of db.tables) counts[t.name] = await t.count();

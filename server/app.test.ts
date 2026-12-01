@@ -1,45 +1,61 @@
-import type { AddressInfo } from 'node:net';
-import type { Server } from 'node:http';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp, type ApiErrorBody } from './app.js';
+import { describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { createApp } from './app.js';
 
-let server: Server;
-let base: string;
-
-beforeAll(async () => {
-  server = createApp().listen(0);
-  await new Promise<void>((r) => server.once('listening', () => r()));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-});
-afterAll(() => new Promise<void>((r) => server.close(() => r())));
+const quiet = () => {};
 
 describe('server app', () => {
-  it('reports health', async () => {
-    const res = await fetch(`${base}/api/health`);
+  it('reports health with security headers and no x-powered-by', async () => {
+    const res = await request(createApp({ log: quiet })).get('/api/health');
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, version: '0.1.0' });
-    expect(res.headers.get('x-powered-by')).toBeNull();
+    expect(res.body).toEqual({ ok: true, version: '0.2.0' });
+    expect(res.headers['x-powered-by']).toBeUndefined();
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['content-security-policy']).toContain("default-src 'none'");
   });
 
-  it('returns the structured error envelope for unknown routes', async () => {
-    const res = await fetch(`${base}/api/nope`);
-    expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ ok: false, error: { code: 'NOT_FOUND', message: 'Unknown API route.', retryable: false } });
+  it('returns the error envelope for unknown routes, bad JSON, and oversized bodies', async () => {
+    const app = createApp({ log: quiet });
+    const nf = await request(app).get('/api/nope');
+    expect(nf.status).toBe(404);
+    expect(nf.body).toEqual({ ok: false, error: { code: 'NOT_FOUND', message: 'Unknown API route.', retryable: false } });
+    const bad = await request(app).post('/api/intake/web').set('content-type', 'application/json').send('{');
+    expect([bad.status, bad.body.error.code]).toEqual([400, 'INVALID_INPUT']);
+    const big = await request(app).post('/api/intake/web').send({ url: 'a'.repeat(300 * 1024) });
+    expect([big.status, big.body.error.code]).toEqual([413, 'TOO_LARGE']);
   });
 
-  it('returns INVALID_INPUT for malformed JSON', async () => {
-    const res = await fetch(`${base}/api/health`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' });
-    expect(res.status).toBe(400);
-    expect(((await res.json()) as ApiErrorBody).error.code).toBe('INVALID_INPUT');
+  it('allows only configured CORS origins', async () => {
+    const app = createApp({ log: quiet, allowedOrigins: ['https://razai.app'] });
+    const ok = await request(app).get('/api/health').set('Origin', 'https://razai.app');
+    expect(ok.headers['access-control-allow-origin']).toBe('https://razai.app');
+    const denied = await request(app).get('/api/health').set('Origin', 'https://evil.example');
+    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+    const preflight = await request(app).options('/api/intake/web').set('Origin', 'https://razai.app').set('Access-Control-Request-Method', 'POST');
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-headers']).toContain('X-User-Key');
   });
 
-  it('returns TOO_LARGE for oversized bodies', async () => {
-    const res = await fetch(`${base}/api/health`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ x: 'a'.repeat(300 * 1024) }),
-    });
-    expect(res.status).toBe(413);
-    expect(((await res.json()) as ApiErrorBody).error.code).toBe('TOO_LARGE');
+  it('rate-limits with the RATE_LIMITED envelope', async () => {
+    const app = createApp({ log: quiet, rateLimit: { windowMs: 60_000, limit: 3, aiLimit: 1 } });
+    for (let i = 0; i < 3; i++) expect((await request(app).get('/api/health')).status).toBe(200);
+    const limited = await request(app).get('/api/health');
+    expect(limited.status).toBe(429);
+    expect(limited.body.error).toMatchObject({ code: 'RATE_LIMITED', retryable: true });
+  });
+
+  it('never logs API keys, request bodies, or query strings', async () => {
+    const lines: string[] = [];
+    const app = createApp({ log: (l) => lines.push(l) });
+    const secret = 'sk-test-SECRET-123456';
+    await request(app).post(`/api/intake/web?key=${secret}`).set('X-User-Key', secret).send({ url: `http://127.0.0.1/?k=${secret}` });
+    await request(app).get(`/api/nope?token=${secret}`).set('X-User-Key', secret).set('Authorization', `Bearer ${secret}`);
+    await request(app).post('/api/intake/web').set('X-User-Key', secret).set('content-type', 'application/json').send(`{"url": "${secret}`);
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    for (const l of lines) {
+      expect(l).not.toContain(secret);
+      expect(l).not.toContain('127.0.0.1');
+    }
+    expect(JSON.parse(lines[1]!)).toMatchObject({ method: 'GET', path: '/api/nope', status: 404 });
   });
 });
