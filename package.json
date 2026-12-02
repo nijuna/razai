@@ -11,13 +11,14 @@
   "scripts": {
     "dev": "vite",
     "dev:server": "tsx watch server/index.ts",
-    "build": "npm run build:app && npm run build:server",
+    "build": "npm run build:app && npm run build:server && npm run check:api",
     "build:app": "vite build",
     "build:server": "tsc -p server/tsconfig.build.json",
     "start:server": "node dist-server/server/index.js",
     "preview": "vite preview",
     "lint": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p server/tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:api": "tsc -p api/tsconfig.json"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,20 +1,46 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "noEmit": true,
-    "types": ["vite/client", "node"],
+    "types": [
+      "vite/client",
+      "node"
+    ],
     "paths": {
-      "@core/*": ["./src/core/*"],
-      "@data/*": ["./src/data/*"],
-      "@features/*": ["./src/features/*"],
-      "@ui/*": ["./src/ui/*"],
-      "@app/*": ["./src/app/*"],
-      "@shared/*": ["./shared/*"]
+      "@core/*": [
+        "./src/core/*"
+      ],
+      "@data/*": [
+        "./src/data/*"
+      ],
+      "@features/*": [
+        "./src/features/*"
+      ],
+      "@ui/*": [
+        "./src/ui/*"
+      ],
+      "@app/*": [
+        "./src/app/*"
+      ],
+      "@shared/*": [
+        "./shared/*"
+      ]
     }
   },
-  "include": ["src", "shared", "tests"]
+  "include": [
+    "src",
+    "shared",
+    "tests"
+  ],
+  "exclude": [
+    "tests/deploy"
+  ]
 }
