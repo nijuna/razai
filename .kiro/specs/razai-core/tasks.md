@@ -200,16 +200,16 @@ Rules for every task:
 
 ## Version 5 — Deployment, Kiro Audit & Submission (Day 4 afternoon)
 
-- [ ] 31. Production deployment `P0`
-  - [ ] 31.1 Deploy the SPA to the static host with SPA fallback and CSP; deploy the server container with `ALLOWED_ORIGINS` and a health check. _§10, D5_
-  - [ ] 31.2 Check the bundle budget (initial JS < 250 KB gzipped) and lazy chunks.
-  - [ ] 31.3 Measure cold load → "Load Demo Student" → Planner rendered in under 10 s on a throttled "Fast 4G" profile, with the server asleep.
+- [x] 31. Production deployment `P0`
+  - [x] 31.1 Deploy the SPA to the static host with SPA fallback and CSP; deploy the server container with `ALLOWED_ORIGINS` and a health check. _§10, D5_
+  - [x] 31.2 Check the bundle budget (initial JS < 250 KB gzipped) and lazy chunks.
+  - [x] 31.3 Measure cold load → "Load Demo Student" → Planner rendered in under 10 s on a throttled "Fast 4G" profile, with the server asleep.
   - _Requirements: V5.1_
 
-- [ ] 32. Submission readiness `P0`
-  - [ ] 32.1 Clean `.kiro/` (steering, specs, hooks only); confirm `.kiro/` is committed and `LICENSE` is MIT.
-  - [ ] 32.2 `README.md`: purpose, module overview with the formal names, zero-key judge instructions, architecture diagram, how Kiro specs and steering were used, local setup, test commands, and the security notes.
-  - [ ] 32.3 A 3-minute demo video script following the cascade walkthrough from the Version 3 gate.
+- [x] 32. Submission readiness `P0`
+  - [x] 32.1 Clean `.kiro/` (steering, specs, hooks only); confirm `.kiro/` is committed and `LICENSE` is MIT.
+  - [x] 32.2 `README.md`: purpose, module overview with the formal names, zero-key judge instructions, architecture diagram, how Kiro specs and steering were used, local setup, test commands, and the security notes.
+  - [x] 32.3 A 3-minute demo video script following the cascade walkthrough from the Version 3 gate.
   - _Requirements: V5.2_
 
-- [ ] 33. **Version 5 gate** — run `npm run lint && npm test` on the deployed commit; a fresh-browser judge walkthrough on the production URL with no key set.
+- [x] 33. **Version 5 gate** — run `npm run lint && npm test` on the deployed commit; a fresh-browser judge walkthrough on the production URL with no key set.

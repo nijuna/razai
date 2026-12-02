@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Core Algorithm Tests",
+  "description": "Runs the pure core Vitest project (grade, CLI, EDF rebalancer, FSRS, BM25, Blurting, rules, iCal) when a src/core file is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/core/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx vitest run --project core"
+  }
+}

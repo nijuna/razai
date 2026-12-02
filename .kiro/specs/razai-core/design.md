@@ -736,3 +736,25 @@ Small deviations from the text above, recorded so the design matches the code:
 - **Multi-tab (29):** `data/tabSync.ts` adds a `razai-tabs` BroadcastChannel (`unref`'d in Node, a no-op without BroadcastChannel). A Dexie DBCore middleware announces every committed local write, coalesced per 50 ms by workspace and table. On a `mutated` message, this tab makes its Dexie drop cached live-query results by posting Dexie's own "everything changed" message on `x-storagemutated-1`. Dexie 4 caches live-query results and invalidates them only through its own mutation signals; re-subscribing alone returned stale data. On a `reset` message (Reset Demo, backup restore), this tab releases and reopens the database and shows the "remote-reset" info banner. Tests cover real `BroadcastChannel` delivery, writes made through a raw IndexedDB connection that this tab's Dexie cannot see, a reset, the other workspace being ignored, `QuotaExceededError` (direct and wrapped), `versionchange` from a newer schema, a `blocked` upgrade behind an older open connection, and all banners.
 - **Gate (30):** after `npm run build`, no tests are skipped. Before a build, the build-dependent deploy and bundle tests skip, as designed.
 
+### Version 5, tasks 31–33
+
+- **Production verification (31), `https://razai.vercel.app`, serving commit `7705b60`:**
+  - The deployed entry chunk `assets/index-ISjyvqvp.js` is identical to the local build of that commit.
+  - `/api/health` returns `{"ok":true,"version":"0.3.0"}`. `curl -I /` shows the `vercel.json` CSP, `nosniff`, `strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Frame-Options: DENY`, and HSTS. `/api/health` shows helmet's `default-src 'none'` CSP, COOP/CORP, and `no-referrer`.
+  - The live sports search route is `GET /api/media/search?provider=thesportsdb&q=Liverpool`; there is no `/api/leisure/search`, which returns 404 `NOT_FOUND`. It returned HTTP 200 in 0.61 s with Liverpool FC. Upstream, key `123` returns 200 and key `3` returns 403.
+  - `POST /api/intake/web` with `http://169.254.169.254/` returns `URL_BLOCKED`.
+- **Fast 4G cold start (31), measured with `scripts/browser-qa.mjs`:** Google Chrome 157 through Playwright 1.65, a fresh context, cache disabled, CDP `Network.emulateNetworkConditions` at 1.6 Mbps down, 750 Kbps up, and 150 ms RTT.
+  - Cold load to the **Load Demo Student** button: **1.37 s**.
+  - Click to Planner with the OVERLOAD badge: **1.35 s** (seeding 414 ms).
+  - **Total: 2.72 s**, against a budget of 10 s. 309 KB were transferred.
+  - The zero-key walkthrough passed on production: Rebalance → Apply → Undo, `.ics`, the Activity Log deferral and undone entry, live-match pin, Concept Graph with 7 gaps, the Study Assistant cached answer with calibration, `.zip` and JSON exports, and no `/api/ai` request.
+- **Findings from the production pass (fixed locally):**
+  - **CSP blocked inlined fonts.** Vite inlined three small `@fontsource` subsets and one KaTeX font as `data:font/woff2` URIs, which the production CSP blocks (`font-src 'self'`). This caused 4 console errors; text fell back to system fonts. `vite.config.ts` now never inlines font files (`assetsInlineLimit` returns `false` for `.woff`, `.woff2`, `.ttf`, `.otf`, `.eot`). `tests/deploy/bundle.test.ts` asserts that no built CSS contains `data:font/`.
+  - **Horizontal overflow on mobile.** At 390 px the page overflowed by 343 px because of the fixed 264 px sidebar and the non-wrapping header. Below 768 px the navigation is now a 56 px icon rail, the labels are kept for screen readers with `title` tooltips, and the header wraps. Overflow is 0 px at 390, 768, and 1280 px across Curriculum, Planner, Leisure, and Settings.
+  - **Verification of the fixes:** a local preview of the fixed build with the `vercel.json` headers applied (`QA_VERCEL_HEADERS=1`) passed every check with zero console errors and zero failed requests. The fixes reach production after the next commit and deploy.
+- **Tooling:** `playwright` 1.65.2 is a dev dependency. It uses the installed Chrome (`PW_CHANNEL=chrome`) and downloads no browser. `npm run qa:browser` runs the QA script. `.kiro/settings/mcp.json` configures `@playwright/mcp` (`--isolated --browser chrome`) with no env or secrets. `npm audit` reports 0 vulnerabilities.
+- **Kiro configuration (32):** `.kiro/` contains only `specs/`, `steering/`, `hooks/`, and `settings/`, enforced by `tests/core/kiro.test.ts`.
+  - **Steering:** `testing.md` (fileMatch, array pattern) and `browser-qa.md` (manual).
+  - **Hooks:** `core-tests-on-save`, `server-tests-on-save`, and the user-triggered `security-audit`. They use the same legacy `.kiro.hook` v1 schema (`when`/`then`) as the existing `typecheck-on-save`. Kiro IDE 1.0+ documents a newer `.kiro/hooks/*.json` format and offers an in-IDE upgrade; manual (`userTriggered`) hooks remain supported as legacy hooks.
+- **Submission (32):** root `README.md` (judge walkthrough, Frankenstein synthesis, modules, Mermaid architecture, Kiro usage, commands, security) and `docs/DEMO-SCRIPT.md` (a timed 3-minute script). `LICENSE` is MIT.
+

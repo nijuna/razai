@@ -25,4 +25,11 @@ describe.skipIf(!existsSync(root('dist/index.html')) || !existsSync(root('dist-s
     const text = js.toString('utf8');
     for (const marker of ['KaTeX parse error', 'useDraggable', 'forceManyBody', 'zipSync']) expect(text).not.toContain(marker);
   });
+
+  it('does not inline fonts as data: URIs, which the production CSP (font-src self) blocks', () => {
+    const css = walk(root('dist')).filter((f) => f.endsWith('.css'));
+    expect(css.length).toBeGreaterThan(0);
+    for (const f of css) expect(readFileSync(f, 'utf8')).not.toMatch(/url\(\s*["']?data:font\//);
+  });
 });
+

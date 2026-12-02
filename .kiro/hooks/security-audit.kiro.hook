@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Security Audit",
+  "description": "On demand: runs the XSS, prompt-injection, secrets, and deployment-header suites, plus npm audit.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx vitest run tests/security tests/deploy && npm audit"
+  }
+}

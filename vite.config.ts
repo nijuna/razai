@@ -11,6 +11,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // Never inline fonts as data: URIs: the production CSP allows fonts only from 'self' (font-src 'self').
+    assetsInlineLimit: (filePath) => (/\.(woff2?|ttf|otf|eot)$/i.test(filePath) ? false : undefined),
     sourcemap: true,
   },
 });

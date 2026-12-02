@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Server and SSRF Tests",
+  "description": "Runs the stateless server Vitest project (routes, SSRF guard, safe fetch, AI proxy, PDF runtime) when a server file is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "server/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx vitest run --project server"
+  }
+}

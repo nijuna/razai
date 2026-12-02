@@ -52,10 +52,15 @@ function Shell() {
   return (
     <NavigationProvider setActive={setActive}>
     <div className="flex h-full">
-      <nav aria-label="Modules" style={{ width: sidebarWidth }} className="flex shrink-0 flex-col border-r border-line bg-canvas">
-        <div className="flex items-center gap-2 px-5 py-5">
+      {/* Below the md breakpoint the navigation is an icon rail; the resizable width applies from md up. */}
+      <nav
+        aria-label="Modules"
+        style={{ ['--sidebar-w' as string]: `${sidebarWidth}px` }}
+        className="flex w-14 shrink-0 flex-col border-r border-line bg-canvas md:w-[var(--sidebar-w)]"
+      >
+        <div className="flex items-center justify-center gap-2 py-5 md:justify-start md:px-5">
           <GraduationCap size={20} className="text-gold" aria-hidden />
-          <span className="font-serif text-2xl tracking-wide">Razai</span>
+          <span className="hidden font-serif text-2xl tracking-wide md:inline">Razai</span>
         </div>
         <ul className="flex flex-1 flex-col gap-0.5 px-2">
           {MODULES.map((m) => {
@@ -67,33 +72,34 @@ function Shell() {
                   type="button"
                   onClick={() => setActive(m.key)}
                   aria-current={selected ? 'page' : undefined}
+                  title={m.label}
                   className={cn(
-                    'flex w-full items-center gap-3 rounded px-3 py-2 text-left text-sm transition-colors',
+                    'flex w-full items-center justify-center gap-3 rounded px-3 py-2 text-left text-sm transition-colors md:justify-start',
                     selected ? 'bg-surface text-ink' : 'text-muted hover:bg-surface/60 hover:text-ink',
                   )}
                 >
                   <Icon size={16} className={selected ? 'text-gold' : undefined} aria-hidden />
-                  <span className="truncate">{m.label}</span>
+                  <span className="sr-only truncate md:not-sr-only">{m.label}</span>
                 </button>
               </li>
             );
           })}
         </ul>
-        <div className="border-t border-line px-5 py-4 text-xs text-muted">
+        <div className="hidden border-t border-line px-5 py-4 text-xs text-muted md:block">
           Local-first. Data stays in this browser.
         </div>
       </nav>
       <SidebarResizer width={sidebarWidth} onResize={setSidebarWidth} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-3">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl">{current.label}</h1>
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 md:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <h1 className="min-w-0 text-xl md:text-2xl">{current.label}</h1>
             <Badge tone={workspaceId === 'demo' ? 'gold' : 'neutral'}>
               {workspaceId === 'demo' ? 'Demo Student' : 'My Workspace'}
             </Badge>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {demo.lastElapsedMs !== null && (
               <span className="font-mono text-xs text-muted">Seeded in {Math.round(demo.lastElapsedMs)} ms</span>
             )}
@@ -111,7 +117,7 @@ function Shell() {
             <ErrorBanner>Demo Student could not be loaded: {demo.error}</ErrorBanner>
           </div>
         )}
-        <main className="min-h-0 flex-1 overflow-auto px-6 py-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-6 md:px-6">
           <RouteErrorBoundary key={`${current.key}:${workspaceId}:${generation}`} moduleLabel={current.label}>
             <Suspense fallback={<p className="text-sm text-muted">Loading module…</p>}>
               <current.Page />
@@ -157,7 +163,7 @@ function SidebarResizer({ width, onResize }: { width: number; onResize: (px: num
       onPointerUp={() => {
         start.current = null;
       }}
-      className="w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-gold/30"
+      className="hidden w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-gold/30 md:block"
     />
   );
 }
