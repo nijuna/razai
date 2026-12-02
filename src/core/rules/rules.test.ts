@@ -164,6 +164,8 @@ describe('core/rules cascade properties', () => {
       fc.constant({ kind: 'deleteTasks' as const, ids: ['rev'] }),
       fc.constant({ kind: 'putNotes' as const, notes: [{ ...snapshot().notes[0]!, body: 'changed' }] }),
       fc.constant({ kind: 'putRecovery' as const, items: [item('f', { pinned: true })] }),
+      fc.constant({ kind: 'putRecovery' as const, items: [item('new-item')] }),
+      fc.constant({ kind: 'deleteRecovery' as const, ids: ['f', 'missing'] }),
       fc.constant({ kind: 'addGapSignals' as const, sourceKey: 'k1', signals: [{ topicId: 't1', kind: 'blurt_miss' as const, strength: 0.4, at: NOW }] }),
       fc.constant({ kind: 'removeGapSignals' as const, sourceKey: 'k1' }),
       fc.constant({ kind: 'grantBreak' as const, break: { id: 'br', day: MON, minutes: 15, grantedAt: NOW, sessionIds: [] } }),

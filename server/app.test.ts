@@ -58,4 +58,28 @@ describe('server app', () => {
     }
     expect(JSON.parse(lines[1]!)).toMatchObject({ method: 'GET', path: '/api/nope', status: 404 });
   });
+
+  it('sends hardened security headers on API responses', async () => {
+    const res = await request(createApp({ log: quiet })).get('/api/health');
+    const h = res.headers;
+    expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(h['x-frame-options']).toBe('SAMEORIGIN');
+    expect(h['referrer-policy']).toBe('no-referrer');
+    expect(h['strict-transport-security']).toMatch(/max-age=\d+/);
+    expect(h['cross-origin-opener-policy']).toBe('same-origin');
+    expect(h['x-dns-prefetch-control']).toBe('off');
+  });
+
+  it('never logs X-User-Key on any route, including failures', async () => {
+    const lines: string[] = [];
+    const app = createApp({ log: (l) => lines.push(l), rateLimit: false });
+    const key = 'sk-proj-LOGCHECKabcdefghijklmnopqrstuvwxyz0123';
+    for (const [method, path] of [['get', '/api/health'], ['post', '/api/ai/chat'], ['get', '/api/media/search?provider=tmdb&q=x'], ['post', '/api/intake/web'], ['post', '/api/media/youtube'], ['get', '/api/missing']] as const) {
+      await request(app)[method](path).set('X-User-Key', key).set('Authorization', `Bearer ${key}`).send({ url: `http://10.0.0.1/?k=${key}` });
+    }
+    expect(lines.length).toBeGreaterThanOrEqual(6);
+    expect(lines.join('\n')).not.toContain(key);
+    expect(lines.join('\n')).not.toContain('LOGCHECK');
+  });
 });
+

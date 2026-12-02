@@ -7,6 +7,7 @@ import type { ISO } from '@core/types';
 import { dbNameFor } from '../db';
 import { getDb, releaseDb } from '../workspace';
 import { dispatch } from '../events';
+import { tabSync } from '../tabSync';
 import { dayRange, toDayKey } from '@core/time';
 
 export interface LoadDemoResult {
@@ -52,6 +53,9 @@ export async function loadDemoStudent(now: ISO, timeZone: string, clockMs: () =>
   // Run the cross-module rules once so the Activity Log starts populated (design §9):
   // the overloaded Thursday defers the heavy film, and due flashcards become Planner tasks.
   const entries = await dispatch(db, [{ type: 'BlocksChanged', days: dayRange(toDayKey(now, timeZone), 21) }, { type: 'CardsSynced' }], { now });
+
+  // Other open tabs reopen the recreated database instead of showing stale data.
+  tabSync().announceReset('demo', 'demo-reset');
 
   const counts: Record<string, number> = {};
   for (const t of db.tables) counts[t.name] = await t.count();

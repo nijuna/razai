@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, Send, X } from 'lucide-react';
 import type { AssistantMode, AssistantTurn } from '@core/types';
 import { MODE_LABEL } from '@core/ai';
@@ -46,6 +46,13 @@ export function AssistantPanel({ compact }: { compact?: boolean }) {
   const demo = workspaceId === 'demo';
   const chips = useMemo(() => (demo ? DEMO_PROMPTS.filter((p) => p.mode === mode).map((p) => ({ id: p.id, text: p.prompt })) : OWN_SUGGESTIONS[mode].map((t) => ({ id: undefined, text: t }))), [demo, mode]);
   const asked = useRef('');
+  // Closing the Quick Drawer (or leaving the page) cancels any request still streaming.
+  useEffect(
+    () => () => {
+      abort.current?.abort();
+    },
+    [],
+  );
 
   const reset = () => {
     abort.current?.abort();
@@ -68,6 +75,7 @@ export function AssistantPanel({ compact }: { compact?: boolean }) {
     const controller = new AbortController();
     abort.current = controller;
     const r = await answer(db, mode, q, { demo, ...(demoId ? { demoId } : {}), onText: (t) => setStreamed((s) => s + t), signal: controller.signal });
+    if (controller.signal.aborted) return; // superseded by a newer question or unmounted
     if ('error' in r) {
       setError(r.error);
       setStage('ask');

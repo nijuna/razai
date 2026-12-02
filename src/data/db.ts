@@ -27,6 +27,7 @@ import type {
   Task,
 } from '@core/types';
 import { emitStorageEvent } from './storageEvents';
+import { tabSync } from './tabSync';
 
 export type WorkspaceId = 'user' | 'demo';
 export const WORKSPACE_IDS: readonly WorkspaceId[] = ['user', 'demo'];
@@ -94,7 +95,28 @@ export class RazaiDB extends Dexie {
     });
     // Future versions: add `this.version(N).stores({...}).upgrade(tx => ...)` here.
 
-    // Another tab is opening a newer schema: close so its upgrade can proceed (C6).
+    // Announce every successful local write to other tabs (Task 29). Writes that
+    // other tabs make arrive through their own middleware, never through this one.
+    this.use({
+      stack: 'dbcore',
+      name: 'razai-tab-sync',
+      create: (down) => ({
+        ...down,
+        table: (tableName) => {
+          const table = down.table(tableName);
+          return {
+            ...table,
+            mutate: (req) =>
+              table.mutate(req).then((res) => {
+                tabSync().announceMutation(workspaceId, tableName);
+                return res;
+              }),
+          };
+        },
+      }),
+    });
+
+    // Another tab is opening a newer schema or deleting this database (Reset Demo): close so it can proceed (C6).
     this.on('versionchange', () => {
       this.close();
       emitStorageEvent({ type: 'versionchange', workspaceId });

@@ -48,4 +48,10 @@ describe('MarkdownView', () => {
     expect(html).toContain('<mark>linked list</mark>');
     expect(html).toContain('<code>==not==</code>');
   });
+
+  it('renders images only for http(s) sources', () => {
+    expect(render('![chart](https://img.example/c.png)')).toContain('<img src="https://img.example/c.png" alt="chart" loading="lazy" referrerPolicy="no-referrer"/>');
+    expect(render('![bad](javascript:alert(1))')).toBe('<div class="prose-razai"><p><span class="text-muted">bad</span></p></div>');
+  });
 });
+

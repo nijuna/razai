@@ -143,7 +143,7 @@ export default function NotebookPage() {
             onSelect={setActiveId}
             onToggleScope={(id) => setExcluded((x) => (x.has(id) ? new Set([...x].filter((y) => y !== id)) : new Set([...x, id])))}
             onRetry={(s) => void retry(s)}
-            onDelete={(s) => void deleteSource(db, s.id)}
+            onDelete={(s) => void deleteSource(db, s.id).then(() => s.id === activeId && setActiveId(null))}
           />
         )}
       </aside>
@@ -166,7 +166,17 @@ export default function NotebookPage() {
               }
             />
           ) : !readyActive || !active ? (
-            <ErrorBanner>This source could not be imported, so it has no text. Retry the import or delete it.</ErrorBanner>
+            <ErrorBanner
+              action={
+                active && (
+                  <Button size="sm" variant="danger" onClick={() => void deleteSource(db, active.id).then(() => setActiveId(null))}>
+                    Delete source
+                  </Button>
+                )
+              }
+            >
+              This source could not be imported, so it has no text. Retry the import or delete it.
+            </ErrorBanner>
           ) : (
             <>
               {tab === 'read' && (

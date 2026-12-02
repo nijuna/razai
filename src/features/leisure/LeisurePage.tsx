@@ -7,7 +7,7 @@ import type { MediaProvider, RecoveryCandidate } from '@shared/api';
 import { api } from '@data/api';
 import { useWorkspace } from '@data/WorkspaceContext';
 import { useDbQuery } from '@data/hooks';
-import { itemFromCandidate, logWorkout, pinLiveMatch, scheduleRecovery, unpinLiveMatch, defaultIntensity } from '@data/leisure';
+import { deleteRecoveryWithBlocks, itemFromCandidate, logWorkout, pinLiveMatch, scheduleRecovery, unpinLiveMatch, defaultIntensity } from '@data/leisure';
 import { Badge, Button, Card, Dialog, EmptyState, ErrorBanner, Field, Input, Select, Tabs } from '@ui/index';
 import { useSettings } from '@features/common/useSettings';
 import { formatDateTime, formatMinutes, fromDateTimeLocal, toDateTimeLocal } from '@features/common/time';
@@ -113,7 +113,7 @@ export default function LeisurePage() {
                           </Button>
                         )
                       )}
-                      <Button size="sm" variant="ghost" aria-label={`Delete ${item.title}`} icon={<Trash2 size={13} />} onClick={() => void repos.recovery.delete(item.id)} />
+                      <Button size="sm" variant="ghost" aria-label={`Delete ${item.title}`} icon={<Trash2 size={13} />} onClick={() => void deleteRecoveryWithBlocks(db, item.id).then((r) => r && report([r.entry.summary]))} />
                     </div>
                   </div>
                   {item.kind !== 'workout' && (

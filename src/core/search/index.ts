@@ -266,3 +266,4 @@ export function rankedExcerpts(
 
 /** Query tokens, exposed for highlighting matched words in the UI. */
 export const queryStems = (query: string): string[] => [...new Set(tokenizeDetailed(query).map((t) => t.stem))];
+export * from './markdownText';

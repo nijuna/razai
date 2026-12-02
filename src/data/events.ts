@@ -87,6 +87,9 @@ export async function persistEffects(db: RazaiDB, effects: readonly Effect[]): P
       case 'putRecovery':
         await db.recovery.bulkPut(e.items);
         break;
+      case 'deleteRecovery':
+        await db.recovery.bulkDelete(e.ids);
+        break;
       case 'addGapSignals':
         if (e.signals.length) await db.gapSignals.bulkAdd(e.signals.map((s) => ({ ...s, sourceKey: e.sourceKey })));
         break;

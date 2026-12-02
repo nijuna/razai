@@ -89,4 +89,33 @@ describe('installPdfGlobals', () => {
     expect(new DOMMatrixShim([1, 0, 0, 1, 0, 0]).translate(5, 6).scale(2).toArray()).toEqual([2, 0, 0, 2, 5, 6]);
     expect(() => new DOMMatrixShim([1, 2, 3])).toThrow(TypeError);
   });
+
+  it('exposes DOMMatrix component getters and pre-multiplication', () => {
+    const m = new DOMMatrixShim([1, 2, 3, 4, 5, 6]);
+    expect([m.m11, m.m12, m.m21, m.m22, m.m41, m.m42]).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(new DOMMatrixShim([1, 0, 0, 1, 10, 0]).preMultiplySelf(new DOMMatrixShim([2, 0, 0, 2, 0, 0])).toArray()).toEqual([2, 0, 0, 2, 20, 0]);
+    expect(new DOMMatrixShim(new Array(16).fill(0).map((_, i) => i)).toArray()).toEqual([0, 1, 4, 5, 12, 13]);
+    expect(new DOMMatrixShim('matrix(1,0,0,1,0,0)').isIdentity).toBe(true);
+    expect(new DOMMatrixShim([0, 0, 0, 0, 0, 0]).inverse().a).toBeNaN();
+  });
+
+  it('builds ImageData from data and accepts Path2D commands without rendering', () => {
+    const img = new ImageDataShim(new Uint8ClampedArray(16), 2);
+    expect([img.width, img.height, img.data.length]).toEqual([2, 2, 16]);
+    const p = new Path2DShim();
+    for (const fn of [p.addPath, p.moveTo, p.lineTo, p.bezierCurveTo, p.quadraticCurveTo, p.rect, p.arc, p.closePath]) expect(fn.call(p)).toBeUndefined();
+  });
 });
+
+describe('loadPdfParse retry', () => {
+  it('clears the cached loader after a failure so the next request retries', async () => {
+    for (const n of NAMES) delete g[n];
+    resetPdfRuntimeForTest();
+    await expect(loadPdfParse(async () => {
+      throw new Error('canvas loader crashed');
+    })).rejects.toThrow('canvas loader crashed');
+    const PDFParse = await loadPdfParse(async () => null);
+    expect(typeof PDFParse).toBe('function');
+  });
+});
+

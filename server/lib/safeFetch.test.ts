@@ -122,6 +122,30 @@ describe('safeFetch', () => {
   });
 });
 
+describe('safeFetch redirect audit (Task 28)', () => {
+  it('re-validates protocol-relative, non-http, and localhost redirects', async () => {
+    for (const location of ['//127.0.0.1/admin', 'file:///etc/passwd', 'http://localhost/', 'gopher://example.com/', 'https://user:pw@example.com/']) {
+      const opts = setup();
+      opts.m.get('https://example.com').intercept({ path: '/r', method: 'GET' }).reply(302, '', { headers: { location } });
+      expect([location, await failCode(safeFetch('https://example.com/r', opts))]).toEqual([location, 'URL_BLOCKED']);
+    }
+  });
+
+  it('treats a 3xx without Location as a failure, not as content', async () => {
+    const opts = setup();
+    opts.m.get('https://example.com').intercept({ path: '/r', method: 'GET' }).reply(302, 'moved', html);
+    expect(await failCode(safeFetch('https://example.com/r', opts))).toBe('FETCH_FAILED');
+  });
+
+  it('accepts exactly three redirects', async () => {
+    const opts = setup();
+    const o = opts.m.get('https://example.com');
+    for (let i = 1; i <= 3; i++) o.intercept({ path: `/${i}`, method: 'GET' }).reply(302, '', { headers: { location: `/${i + 1}` } });
+    o.intercept({ path: '/4', method: 'GET' }).reply(200, 'ok', html);
+    expect((await safeFetch('https://example.com/1', opts)).body.toString()).toBe('ok');
+  });
+});
+
 describe('pinnedAgent', () => {
   it('connects to the pinned IP regardless of what the hostname resolves to', async () => {
     const server = http.createServer((req, res) => res.end(`host=${req.headers.host}`));

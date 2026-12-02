@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { DATA_TABLES, type DataTableName, type RazaiDB } from '../db';
 import { write } from '../repositories/base';
+import { tabSync } from '../tabSync';
 
 export const BACKUP_FORMAT = 'razai-backup';
 export const BACKUP_VERSION = 2;
@@ -60,4 +61,5 @@ export async function restoreBackup(db: RazaiDB, backup: Backup): Promise<void> 
       }
     }),
   );
+  tabSync().announceReset(db.workspaceId, 'backup-restore');
 }

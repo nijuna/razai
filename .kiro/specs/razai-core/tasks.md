@@ -175,26 +175,26 @@ Rules for every task:
 
 ## Version 4 — Testing, Verification & Hardening (Day 4 morning)
 
-- [ ] 27. Coverage completion `P0`
-  - [ ] 27.1 Run coverage for `src/core/**` and `server/lib/**`; add tests until every exported function has at least one test and every `P-xx` property in design §5 has a named test.
-  - [ ] 27.2 Zero-key integration test: stub `fetch` to reject, seed the Demo Student, and run every deterministic entry point listed in design §12.
-  - [ ] 27.3 Fallback-path tests: Notebook Chat without a key, each Assistant mode without a key, Audio Overview with no voices, and a failed ingest stored with `status: 'error'`.
+- [x] 27. Coverage completion `P0`
+  - [x] 27.1 Run coverage for `src/core/**` and `server/lib/**`; add tests until every exported function has at least one test and every `P-xx` property in design §5 has a named test.
+  - [x] 27.2 Zero-key integration test: stub `fetch` to reject, seed the Demo Student, and run every deterministic entry point listed in design §12.
+  - [x] 27.3 Fallback-path tests: Notebook Chat without a key, each Assistant mode without a key, Audio Overview with no voices, and a failed ingest stored with `status: 'error'`.
   - _Requirements: V4.1, V4.3_
 
-- [ ] 28. Security audit `P0`
-  - [ ] 28.1 SSRF: review the block-list table against design §7.2 and add any missing case.
-  - [ ] 28.2 XSS: confirm there is no `rehype-raw` or `dangerouslySetInnerHTML`, KaTeX `trust: false`, scraped Markdown is rendered only through `react-markdown`, and `javascript:` links are stripped (test with a malicious note fixture).
-  - [ ] 28.3 Prompt injection: a test that a source containing "ignore previous instructions" and forged delimiters stays inside one fence, and that AI output cannot mutate data without Confirm.
-  - [ ] 28.4 Secrets: grep the build output and the repository for key patterns; confirm keys are absent from exports, the Activity Log, and server logs.
-  - [ ] 28.5 CSP and security headers on the static host (design §10).
+- [x] 28. Security audit `P0`
+  - [x] 28.1 SSRF: review the block-list table against design §7.2 and add any missing case.
+  - [x] 28.2 XSS: confirm there is no `rehype-raw` or `dangerouslySetInnerHTML`, KaTeX `trust: false`, scraped Markdown is rendered only through `react-markdown`, and `javascript:` links are stripped (test with a malicious note fixture).
+  - [x] 28.3 Prompt injection: a test that a source containing "ignore previous instructions" and forged delimiters stays inside one fence, and that AI output cannot mutate data without Confirm.
+  - [x] 28.4 Secrets: grep the build output and the repository for key patterns; confirm keys are absent from exports, the Activity Log, and server logs.
+  - [x] 28.5 CSP and security headers on the static host (design §10).
   - _Requirements: V4.2_
 
-- [ ] 29. Offline and resilience check `P1`
-  - [ ] 29.1 Manual check with DevTools offline and the server stopped: every non-AI module works on the Demo Student and on a user workspace.
-  - [ ] 29.2 Two-tab check (BroadcastChannel refresh, blocked-upgrade banner) and the quota-exceeded banner (simulated).
+- [x] 29. Offline and resilience check `P1`
+  - [x] 29.1 Manual check with DevTools offline and the server stopped: every non-AI module works on the Demo Student and on a user workspace.
+  - [x] 29.2 Two-tab check (BroadcastChannel refresh, blocked-upgrade banner) and the quota-exceeded banner (simulated).
   - _Requirements: V4.3_
 
-- [ ] 30. **Version 4 gate** — run `npm run lint && npm test` with zero failures and zero skipped P0 tests.
+- [x] 30. **Version 4 gate** — run `npm run lint && npm test` with zero failures and zero skipped P0 tests.
 
 ---
 

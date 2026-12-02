@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { RazaiDB, WorkspaceId } from './db';
 import { createRepositories, type Repositories } from './repositories';
-import { getDb, readActiveWorkspace, writeActiveWorkspace } from './workspace';
+import { getDb, readActiveWorkspace, releaseDb, writeActiveWorkspace } from './workspace';
+import { invalidateLocalQueries, tabSync } from './tabSync';
+import { emitStorageEvent } from './storageEvents';
 
 interface WorkspaceValue {
   workspaceId: WorkspaceId;
@@ -23,6 +25,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setId(id);
   }, []);
   const bumpGeneration = useCallback(() => setGeneration((g) => g + 1), []);
+  // Multi-tab sync (Task 29): refresh on another tab's writes; reopen after another tab resets the database.
+  useEffect(
+    () =>
+      tabSync().subscribe((m) => {
+        if (m.workspaceId !== workspaceId) return;
+        if (m.kind === 'mutated') invalidateLocalQueries();
+        else {
+          releaseDb(m.workspaceId);
+          setGeneration((g) => g + 1);
+          emitStorageEvent({ type: 'remote-reset', workspaceId: m.workspaceId, reason: m.reason });
+        }
+      }),
+    [workspaceId],
+  );
   const value = useMemo<WorkspaceValue>(() => {
     const db = getDb(workspaceId);
     return { workspaceId, db, repos: createRepositories(db), setWorkspace, generation, bumpGeneration };

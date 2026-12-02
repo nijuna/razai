@@ -32,7 +32,14 @@ export interface StreamOptions {
   fetchImpl?: typeof fetch;
 }
 
-/** Stream a chat completion through `/api/ai/chat`. Resolves with the full text. */
+export const STREAM_INTERRUPTED_MESSAGE = 'The AI response was interrupted before it finished. Try again.';
+export const STREAM_ABORTED_MESSAGE = 'The request was cancelled.';
+
+/**
+ * Stream a chat completion through `/api/ai/chat`. Resolves with the full text
+ * only when the stream completes cleanly; a dropped connection or a provider
+ * error event resolves to an error, never to partial text. Never throws.
+ */
 export async function streamChat(ai: ActiveAi, messages: ChatMessage[], opts: StreamOptions): Promise<Result<string>> {
   const f = opts.fetchImpl ?? globalThis.fetch;
   const fail = (code: ApiError['code'], message?: string): Result<string> => ({ ok: false, error: { code, message: message ?? ERROR_MESSAGES[code], retryable: true } });
@@ -45,6 +52,7 @@ export async function streamChat(ai: ActiveAi, messages: ChatMessage[], opts: St
       ...(opts.signal ? { signal: opts.signal } : {}),
     });
   } catch {
+    if (opts.signal?.aborted) return fail('FETCH_FAILED', STREAM_ABORTED_MESSAGE);
     return fail('FETCH_FAILED', SERVER_UNREACHABLE_MESSAGE);
   }
   if (!res.ok || !res.body) {
@@ -61,27 +69,43 @@ export async function streamChat(ai: ActiveAi, messages: ChatMessage[], opts: St
   let buf = '';
   let full = '';
   let errored = false;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    let i: number;
-    while ((i = buf.indexOf('\n\n')) !== -1) {
-      const block = buf.slice(0, i);
-      buf = buf.slice(i + 2);
-      if (block.startsWith('event: error')) errored = true;
-      const data = block.split('\n').find((l) => l.startsWith('data: '))?.slice(6);
-      if (!data || data === '[DONE]') continue;
-      try {
-        const j = JSON.parse(data) as { text?: unknown };
-        if (typeof j.text === 'string') {
-          full += j.text;
-          opts.onText(j.text);
-        }
-      } catch {
-        /* ignore malformed event */
+  const handle = (block: string) => {
+    if (block.startsWith('event: error')) {
+      errored = true;
+      return;
+    }
+    const data = block.split('\n').find((l) => l.startsWith('data: '))?.slice(6);
+    if (!data || data === '[DONE]') return;
+    try {
+      const j = JSON.parse(data) as { text?: unknown };
+      if (typeof j.text === 'string') {
+        full += j.text;
+        opts.onText(j.text);
+      }
+    } catch {
+      /* ignore malformed event */
+    }
+  };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let i: number;
+      while ((i = buf.indexOf('\n\n')) !== -1) {
+        handle(buf.slice(0, i));
+        buf = buf.slice(i + 2);
       }
     }
+    if (buf.trim()) handle(buf);
+  } catch {
+    // The connection dropped mid-stream (network loss, server crash, or abort).
+    if (opts.signal?.aborted) return fail('FETCH_FAILED', STREAM_ABORTED_MESSAGE);
+    return fail('AI_PROVIDER_ERROR', STREAM_INTERRUPTED_MESSAGE);
+  } finally {
+    reader.releaseLock?.();
   }
-  return errored && !full ? fail('AI_PROVIDER_ERROR') : { ok: true, value: full };
+  // A provider error event means the text is incomplete, even if some arrived.
+  if (errored) return fail('AI_PROVIDER_ERROR', full ? STREAM_INTERRUPTED_MESSAGE : undefined);
+  return { ok: true, value: full };
 }

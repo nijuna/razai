@@ -3,6 +3,7 @@ import request from 'supertest';
 import { MockAgent } from 'undici';
 import { createApp } from '../app.js';
 import type { LookupAll } from '../lib/ssrf.js';
+import { THESPORTSDB_PUBLIC_KEY } from '../lib/mediaSearch.js';
 
 const quiet = () => {};
 const PUBLIC: Record<string, string> = {
@@ -64,13 +65,15 @@ describe('GET /api/media/search', () => {
   it('maps TheSportsDB teams and upcoming fixtures with UTC kick-off times', async () => {
     const m = newMock();
     const o = m.get('https://www.thesportsdb.com');
-    o.intercept({ path: '/api/v1/json/3/searchteams.php?t=Arsenal', method: 'GET' }).reply(200, { teams: [{ idTeam: '133604', strTeam: 'Arsenal', strSport: 'Soccer', strLeague: 'English Premier League' }] }, json);
-    o.intercept({ path: '/api/v1/json/3/eventsnext.php?id=133604', method: 'GET' }).reply(200, { events: [{ idEvent: '9', strEvent: 'Arsenal vs Chelsea', strLeague: 'EPL', strTimestamp: '2026-11-05T19:45:00' }] }, json);
+    o.intercept({ path: '/api/v1/json/123/searchteams.php?t=Arsenal', method: 'GET' }).reply(200, { teams: [{ idTeam: '133604', strTeam: 'Arsenal', strSport: 'Soccer', strLeague: 'English Premier League' }] }, json);
+    o.intercept({ path: '/api/v1/json/123/eventsnext.php?id=133604', method: 'GET' }).reply(200, { events: [{ idEvent: '9', strEvent: 'Arsenal vs Chelsea', strLeague: 'EPL', strTimestamp: '2026-11-05T19:45:00' }] }, json);
     const app = mediaApp(m);
     const teams = await request(app).get('/api/media/search').query({ provider: 'thesportsdb', q: 'Arsenal' });
     expect(teams.body.results).toEqual([{ provider: 'thesportsdb', externalId: '133604', kind: 'sport', title: 'Arsenal', subtitle: 'Soccer · English Premier League' }]);
     const fixtures = await request(app).get('/api/media/search').query({ provider: 'thesportsdb', q: '133604', kind: 'events' });
     expect(fixtures.body.results[0]).toMatchObject({ title: 'Arsenal vs Chelsea', liveAt: '2026-11-05T19:45:00.000Z', durationMin: 120 });
+    // The retired key '3' (HTTP 403) must not be used.
+    expect(THESPORTSDB_PUBLIC_KEY).toBe('123');
     const bad = await request(app).get('/api/media/search').query({ provider: 'thesportsdb', q: '../x', kind: 'events' });
     expect(bad.body.error.code).toBe('INVALID_INPUT');
   });

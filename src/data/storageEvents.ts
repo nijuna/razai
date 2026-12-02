@@ -7,6 +7,8 @@ export type StorageEvent =
   | { type: 'blocked'; workspaceId: WorkspaceId }
   | { type: 'versionchange'; workspaceId: WorkspaceId }
   | { type: 'quota'; workspaceId: WorkspaceId }
+  /** Another tab reset or restored this workspace; this tab reopened it. */
+  | { type: 'remote-reset'; workspaceId: WorkspaceId; reason: 'demo-reset' | 'backup-restore' }
   | { type: 'persist-denied' };
 
 type Listener = (e: StorageEvent) => void;

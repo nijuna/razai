@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Source, SourceSegment } from '@core/types';
 import { Badge, cn } from '@ui/index';
 import { embedUrl, locatorLabel, SOURCE_KIND_LABEL } from './locators';
+import { safeHref } from '@features/common/safeUrl';
 
 export interface ReaderTarget {
   sourceId: string;
@@ -33,11 +34,14 @@ export function SourceReader({ source, segments, target, onSelectSegment }: Prop
       <header className="flex flex-wrap items-center gap-2">
         <Badge>{SOURCE_KIND_LABEL[source.kind]}</Badge>
         <h2 className="text-2xl">{source.title}</h2>
-        {source.url && (
-          <a href={source.url} target="_blank" rel="noopener noreferrer" className="truncate font-mono text-xs text-muted underline">
-            {source.url}
-          </a>
-        )}
+        {source.url &&
+          (safeHref(source.url) ? (
+            <a href={safeHref(source.url)} target="_blank" rel="noopener noreferrer" className="truncate font-mono text-xs text-muted underline">
+              {source.url}
+            </a>
+          ) : (
+            <span className="truncate font-mono text-xs text-muted">{source.url}</span>
+          ))}
       </header>
       {embed ? (
         <div className="aspect-video w-full max-w-2xl overflow-hidden rounded border border-line bg-black">

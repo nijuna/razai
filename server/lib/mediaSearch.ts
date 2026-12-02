@@ -10,8 +10,8 @@ import { safeFetch, type SafeFetchOptions } from './safeFetch.js';
 export const MAX_RESULTS = 10;
 const MAX_JSON_BYTES = 1024 * 1024;
 const JSON_TYPES = ['application/json', 'text/javascript', 'text/json'];
-/** TheSportsDB's published free test key (not a developer secret). */
-export const THESPORTSDB_PUBLIC_KEY = '3';
+/** TheSportsDB's published free test key (not a developer secret). The former key '3' now returns HTTP 403. */
+export const THESPORTSDB_PUBLIC_KEY = '123';
 
 type FetchDeps = Pick<SafeFetchOptions, 'lookup' | 'dispatcherFor' | 'timeoutMs'>;
 type Json = Record<string, unknown>;

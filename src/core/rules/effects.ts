@@ -50,6 +50,7 @@ export type Effect =
   | { kind: 'putNotes'; notes: Note[] }
   | { kind: 'deleteNotes'; ids: ID[] }
   | { kind: 'putRecovery'; items: RecoveryItem[] }
+  | { kind: 'deleteRecovery'; ids: ID[] }
   | { kind: 'addGapSignals'; sourceKey: string; signals: Omit<ConceptGapSignal, 'seq' | 'sourceKey'>[] }
   | { kind: 'removeGapSignals'; sourceKey: string }
   | { kind: 'grantBreak'; break: RecoveryBreak }
@@ -117,6 +118,9 @@ export function applyEffects(s: Snapshot, effects: readonly Effect[]): Snapshot 
         break;
       case 'putRecovery':
         next = { ...next, recovery: upsert(next.recovery, e.items) };
+        break;
+      case 'deleteRecovery':
+        next = { ...next, recovery: remove(next.recovery, e.ids) };
         break;
       case 'addGapSignals':
         next = { ...next, gapSignals: [...next.gapSignals, ...e.signals.map((x) => ({ ...x, sourceKey: e.sourceKey }))] };
@@ -189,12 +193,12 @@ export function undoFor(s: Snapshot, effects: readonly Effect[]): Effect[] {
       case 'deleteNotes':
         inv = inverseDelete(cur.notes, e.ids, (notes) => ({ kind: 'putNotes', notes }));
         break;
-      case 'putRecovery': {
-        const byId = new Map(cur.recovery.map((x) => [x.id, x]));
-        const prev = e.items.map((i) => byId.get(i.id)).filter((x): x is RecoveryItem => !!x);
-        inv = prev.length ? [{ kind: 'putRecovery', items: prev }] : [];
+      case 'putRecovery':
+        inv = inversePut(cur.recovery, e.items, (items) => ({ kind: 'putRecovery', items }), (ids) => ({ kind: 'deleteRecovery', ids }));
         break;
-      }
+      case 'deleteRecovery':
+        inv = inverseDelete(cur.recovery, e.ids, (items) => ({ kind: 'putRecovery', items }));
+        break;
       case 'addGapSignals': {
         const prior = cur.gapSignals.filter((g) => g.sourceKey === e.sourceKey);
         inv = [{ kind: 'removeGapSignals', sourceKey: e.sourceKey }];

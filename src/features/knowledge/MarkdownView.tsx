@@ -13,6 +13,7 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import './prose.css';
 import { remarkWikilinks } from './remarkWikilinks';
+import { safeHref } from '@features/common/safeUrl';
 
 export interface MarkdownViewProps {
   source: string;
@@ -25,6 +26,10 @@ export const KATEX_OPTIONS = { trust: false, strict: 'ignore', throwOnError: fal
 
 function MarkdownViewImpl({ source, resolve, onOpenNote, onCreateNote }: MarkdownViewProps) {
   const components: Components = {
+    img({ node: _node, src, alt }) {
+      const safe = typeof src === 'string' ? safeHref(src) : undefined;
+      return safe ? <img src={safe} alt={alt ?? ''} loading="lazy" referrerPolicy="no-referrer" /> : <span className="text-muted">{alt ?? ''}</span>;
+    },
     a({ node: _node, href, children, ...props }) {
       const p = props as Record<string, unknown>;
       const target = p['data-wikilink'] as string | undefined;
@@ -45,10 +50,14 @@ function MarkdownViewImpl({ source, resolve, onOpenNote, onCreateNote }: Markdow
           </button>
         );
       }
-      return (
-        <a href={href} target="_blank" rel="noopener noreferrer">
+      // Defence in depth: react-markdown already strips unsafe schemes; only http(s) links are rendered as links.
+      const safe = safeHref(href);
+      return safe ? (
+        <a href={safe} target="_blank" rel="noopener noreferrer">
           {children}
         </a>
+      ) : (
+        <span className="text-muted">{children}</span>
       );
     },
   };

@@ -3,7 +3,7 @@
  * from the note), chunked per source and indexed with BM25.
  */
 import type { Chunk, Note, Source, SourceSegment } from '@core/types';
-import { buildIndex, chunkSegments, noteToSegments, type Bm25Index } from '@core/search';
+import { buildIndex, chunkSegments, markdownToPlainText, noteToSegments, type Bm25Index } from '@core/search';
 
 export interface Corpus {
   sources: Map<string, Source>;
@@ -29,6 +29,8 @@ export function buildCorpus(sources: readonly Source[], segments: readonly Sourc
       ready.set(s.id, { ...s, title: n.title });
     } else {
       list = (bySource.get(s.id) ?? []).sort((a, b) => a.idx - b.idx);
+      // Web sections are stored as Markdown; read, search, and recall use readable text.
+      if (s.kind === 'web') list = list.map((seg) => ({ ...seg, text: markdownToPlainText(seg.text) })).filter((seg) => seg.text);
       ready.set(s.id, s);
     }
     if (list.length === 0) continue;

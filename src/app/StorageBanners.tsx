@@ -7,6 +7,7 @@ const MESSAGES: Record<StorageEvent['type'], string> = {
   versionchange: 'Razai was updated in another tab. Reload this tab to continue.',
   quota: 'Browser storage is full. Export a backup from Settings, then remove unused sources.',
   'persist-denied': 'The browser may clear Razai data under storage pressure. Export backups regularly.',
+  'remote-reset': 'This workspace was reset or restored in another Razai tab. This view now shows the new data.',
 };
 
 export function StorageBanners() {
@@ -21,7 +22,7 @@ export function StorageBanners() {
       {events.map((type) => (
         <ErrorBanner
           key={type}
-          tone={type === 'persist-denied' ? 'info' : 'error'}
+          tone={type === 'persist-denied' || type === 'remote-reset' ? 'info' : 'error'}
           onDismiss={() => setEvents((prev) => prev.filter((t) => t !== type))}
         >
           {MESSAGES[type]}

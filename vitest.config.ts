@@ -4,6 +4,13 @@ import { aliases } from './aliases.ts';
 export default defineConfig({
   resolve: { alias: aliases },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/core/**/*.ts', 'server/lib/**/*.ts'],
+      exclude: ['**/*.test.ts', '**/*.d.ts'],
+      reporter: ['text-summary', 'json-summary', 'json'],
+      reportsDirectory: 'coverage',
+    },
     projects: [
       {
         extends: true,
@@ -26,7 +33,7 @@ export default defineConfig({
         test: {
           name: 'ui',
           environment: 'jsdom',
-          include: ['src/data/**/*.test.ts', 'src/features/**/*.test.{ts,tsx}', 'src/app/**/*.test.{ts,tsx}', 'src/ui/**/*.test.{ts,tsx}', 'tests/ui/**/*.test.{ts,tsx}'],
+          include: ['src/data/**/*.test.ts', 'src/features/**/*.test.{ts,tsx}', 'src/app/**/*.test.{ts,tsx}', 'src/ui/**/*.test.{ts,tsx}', 'tests/ui/**/*.test.{ts,tsx}', 'tests/security/**/*.test.{ts,tsx}'],
           testTimeout: 15000,
           setupFiles: ['tests/setup-ui.ts'],
         },

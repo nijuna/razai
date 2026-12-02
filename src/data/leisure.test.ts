@@ -3,7 +3,7 @@ import Dexie from 'dexie';
 import { toDayKey } from '@core/time';
 import { getDb, releaseDb } from './workspace';
 import { loadDemoStudent } from './seed/loadDemo';
-import { itemFromCandidate, logWorkout, pinLiveMatch, scheduleRecovery, unpinLiveMatch } from './leisure';
+import { deleteRecoveryWithBlocks, itemFromCandidate, logWorkout, pinLiveMatch, scheduleRecovery, unpinLiveMatch } from './leisure';
 import { undoEntry } from './events';
 
 const NOW = '2026-10-26T03:00:00.000Z';
@@ -45,4 +45,28 @@ describe('leisure data operations', () => {
     const w = await logWorkout(getDb('demo'), { title: 'Run 5 km', durationMin: 30, intensity: 'light' }, NOW);
     expect(w).toMatchObject({ kind: 'workout', status: 'done', doneAt: NOW, durationMin: 30 });
   });
+
+  it('deletes a recovery item with its leisure blocks and live-match capacity, undoably', async () => {
+    const db = getDb('demo');
+    await pinLiveMatch(db, 'r-match-2', NOW);
+    expect(await db.blocks.filter((b) => b.recoveryItemId === 'r-match-2').count()).toBe(1);
+    expect(await db.capacity.get('cap-live-r-match-2')).toBeDefined();
+    const r = (await deleteRecoveryWithBlocks(db, 'r-match-2', NOW))!;
+    expect(r.entry.summary).toBe('Deleted “University Basketball: league semi-final” with 1 scheduled block and its capacity reduction.');
+    expect(await db.recovery.get('r-match-2')).toBeUndefined();
+    expect(await db.blocks.filter((b) => b.recoveryItemId === 'r-match-2').count()).toBe(0);
+    expect(await db.capacity.get('cap-live-r-match-2')).toBeUndefined();
+    expect(await undoEntry(db, r.entry.id)).toBe(true);
+    expect(await db.recovery.get('r-match-2')).toBeDefined();
+    expect(await db.blocks.filter((b) => b.recoveryItemId === 'r-match-2').count()).toBe(1);
+    expect(await db.capacity.get('cap-live-r-match-2')).toBeDefined();
+    expect(await deleteRecoveryWithBlocks(db, 'missing', NOW)).toBeNull();
+  });
+
+  it('deleting the deferred film removes its block', async () => {
+    const db = getDb('demo');
+    await deleteRecoveryWithBlocks(db, 'r-film', NOW);
+    expect(await db.blocks.get('b-thu-film')).toBeUndefined();
+  });
 });
+

@@ -83,3 +83,27 @@ export async function logWorkout(db: RazaiDB, input: { title: string; durationMi
   await write(db, () => db.recovery.put(item));
   return item;
 }
+
+/**
+ * Delete a recovery item together with its leisure blocks and its live-match
+ * capacity adjustment, so no orphaned block or capacity reduction remains.
+ * Recorded in the Activity Log with Undo; affected days are re-evaluated.
+ */
+export async function deleteRecoveryWithBlocks(db: RazaiDB, itemId: string, now: ISO = new Date().toISOString()) {
+  const item = await db.recovery.get(itemId);
+  if (!item) return null;
+  const blocks = await db.blocks.filter((b) => b.recoveryItemId === itemId).toArray();
+  const cap = await db.capacity.get(`cap-live-${itemId}`);
+  const effects: Effect[] = [
+    ...(blocks.length ? [{ kind: 'deleteBlocks' as const, ids: blocks.map((b) => b.id) }] : []),
+    ...(cap ? [{ kind: 'removeCapacity' as const, id: cap.id }] : []),
+    { kind: 'deleteRecovery', ids: [itemId] },
+  ];
+  const parts = [blocks.length && `${blocks.length} scheduled block${blocks.length === 1 ? '' : 's'}`, cap && 'its capacity reduction'].filter(Boolean);
+  return recordAction(
+    db,
+    { rule: 'leisure.delete', module: 'leisure', origin: 'user', summary: `Deleted “${item.title}”${parts.length ? ` with ${parts.join(' and ')}` : ''}.`, effects },
+    { now },
+  );
+}
+

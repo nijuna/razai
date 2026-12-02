@@ -108,3 +108,41 @@ describe('SSRF: resolvePublicAddress', () => {
     expect(await resolve('empty.example')).toBe('FETCH_FAILED');
   });
 });
+
+describe('SSRF audit (Task 28): additional bypass attempts', () => {
+  const blocked: string[] = [
+    'http://127.0.0.1./', // trailing dot
+    'http://１２７.０.０.１/', // full-width digits (IDNA maps them to ASCII)
+    'http://①②⑦.0.0.1/', // circled digits
+    'http://0x7f.1/',
+    'http://0177.0000.0000.0001/',
+    'http://2852039166/', // 169.254.169.254 as one decimal number
+    'http://[0:0:0:0:0:ffff:7f00:1]/',
+    'http://[::ffff:a9fe:a9fe]/', // IPv4-mapped 169.254.169.254 in hex
+    'https://[::]/',
+    'http://127.0.0.1:443/',
+    'http://localhost:80/',
+    'http://foo.localhost./',
+    'http://metadata.google.internal./',
+    'http://instance-data/', // single-label (AWS metadata alias)
+  ];
+  it.each(blocked)('blocks %s', (url) => expect(code(() => validateUrl(url))).toBe('URL_BLOCKED'));
+
+  it('parses tricky authority forms to the real host before checking', () => {
+    expect(validateUrl('http://example.com#@127.0.0.1/').hostname).toBe('example.com');
+    expect(validateUrl('http://example.com\\@127.0.0.1/').hostname).toBe('example.com');
+    expect(validateUrl('HTTP://EX%61MPLE.COM/').hostname).toBe('example.com');
+    expect(code(() => validateUrl('http://[fe80::1%25eth0]/'))).toBe('INVALID_INPUT');
+  });
+
+  it('blocks public-looking names that resolve to private addresses (wildcard DNS)', async () => {
+    const lookup: LookupAll = async (h) => {
+      const table: Record<string, string> = { '169.254.169.254.nip.io': '169.254.169.254', '10.0.0.1.sslip.io': '10.0.0.1', 'v6.example': '::ffff:127.0.0.1' };
+      return table[h] ? [{ address: table[h]!, family: table[h]!.includes(':') ? 6 : 4 }] : [];
+    };
+    for (const host of ['169.254.169.254.nip.io', '10.0.0.1.sslip.io', 'v6.example']) {
+      const u = validateUrl(`http://${host}/`); // allowed syntactically…
+      await expect(resolvePublicAddress(u, lookup)).rejects.toMatchObject({ code: 'URL_BLOCKED' }); // …blocked after resolution
+    }
+  });
+});

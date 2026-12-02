@@ -45,7 +45,7 @@ export function SourceList({ sources, courses, activeId, scope, retrying, server
                   )}
                 </span>
               </button>
-              <div className="flex gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+              <div className={cn('flex gap-0.5 transition-opacity', failed ? 'opacity-100' : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100')}>
                 {failed && s.url && (
                   <Button size="sm" variant="ghost" aria-label={`Retry ${s.title}`} icon={<RefreshCw size={12} />} busy={retrying === s.id} disabled={!serverOnline} onClick={() => onRetry(s)} />
                 )}
