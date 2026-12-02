@@ -5,11 +5,12 @@
 - Have a second window ready with the repository open in Kiro, showing `.kiro/`.
 - Add no API key.
 - Keep the narration calm and formal, with one idea per shot.
+- The first 14 s are the pre-rendered intro; the live recording starts at 0:14 on the same incognito window. The remaining beats keep their timings, so the video ends at 3:00.
 
 | Time | Screen | Action | Narration |
 |---|---|---|---|
-| **0:00–0:15** | Razai, empty workspace | Hover the module list. | "A student's semester lives in five disconnected systems: grades, a calendar, lecture sources, flashcards, and recovery. Razai fuses them into one local-first workspace that reacts to itself." |
-| **0:15–0:30** | Header | Select **Load Demo Student**. The Planner appears with *Seeded in … ms*. | "No account and no API key. One click generates a Computer Science semester for this week. Everything is stored in the browser." |
+| **0:00–0:14** | **[PRE-RENDERED INTRO HOOK]** | Rapid cut: five fragmented tools (grade sheet, calendar, lecture folder, flashcards, film list) collide into Thursday **OVERLOAD** → the gold **Razai** fountain-pen nib reveal → three quick feature previews, *Plan & Balance*, *Ingest & Recall*, *React & Protect* → zoom into **Load Demo Student**. | Music and on-screen text only (no voice-over), or: "Five disconnected systems. One overloaded Thursday. Razai." |
+| **0:14–0:30** | **[LIVE RECORDING STARTS HERE]** incognito Chrome on https://razai.vercel.app | Cut seamlessly from the zoom to the real header and select **Load Demo Student**. The Planner appears with *Seeded in … ms*. | "Razai fuses grades, schedule, sources, flashcards, and recovery into one local-first workspace. No account and no API key: one click generates a Computer Science semester for this week, stored entirely in the browser." |
 | **0:30–0:55** | Academic Planner & Load Balancer | Point at Thursday's **OVERLOAD** badge, hover for the breakdown, then select **Rebalance** and scroll the preview. | "The Cognitive Load Index scores each day against capacity. Thursday has a midterm, a lab deadline, and two lectures: OVERLOAD. The Earliest-Deadline-First rebalancer proposes a diff, with load changes per day." |
 | **0:55–1:05** | Planner | Select **Apply**. Thursday drops out of OVERLOAD (to BALANCED). Select **Undo**. | "Nothing changes until I apply, and every change can be undone." |
 | **1:05–1:25** | Activity Log | Show the first entry, *Deferred “Film: Oppenheimer” … because Thu … is OVERLOAD*, then the undone rebalance. | "This is the Frankenstein part. The film night was already moved to Sunday, automatically, because Thursday is overloaded. Every cross-module reaction is logged with its cause and an Undo." |

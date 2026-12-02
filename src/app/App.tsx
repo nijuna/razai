@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { GraduationCap, MessageSquareText } from 'lucide-react';
+import { MessageSquareText } from 'lucide-react';
+import { RazaiMark } from './RazaiMark';
 import { WorkspaceProvider, useWorkspace } from '@data/WorkspaceContext';
 import { Badge, Button, ErrorBanner, cn } from '@ui/index';
 import { MODULES, MODULE_KEYS, type ModuleKey } from './modules';
@@ -59,7 +60,7 @@ function Shell() {
         className="flex w-14 shrink-0 flex-col border-r border-line bg-canvas md:w-[var(--sidebar-w)]"
       >
         <div className="flex items-center justify-center gap-2 py-5 md:justify-start md:px-5">
-          <GraduationCap size={20} className="text-gold" aria-hidden />
+          <RazaiMark className="h-5 w-5 shrink-0 text-gold" />
           <span className="hidden font-serif text-2xl tracking-wide md:inline">Razai</span>
         </div>
         <ul className="flex flex-1 flex-col gap-0.5 px-2">
