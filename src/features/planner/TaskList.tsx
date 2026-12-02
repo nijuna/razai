@@ -4,6 +4,7 @@ import type { Block, Course, Task } from '@core/types';
 import { toMs } from '@core/time';
 import { useWorkspace } from '@data/WorkspaceContext';
 import { deleteTaskWithBlocks } from '@data/planner';
+import { dispatch } from '@data/events';
 import { Badge, Button, Card } from '@ui/index';
 import { formatDateTime, formatMinutes } from '@features/common/time';
 
@@ -40,7 +41,10 @@ export function TaskList({ tasks, blocks, courses, timeZone, nowMs, onAdd, onEdi
           className="mt-1 h-3.5 w-3.5 accent-[var(--color-gold)]"
           checked={t.status === 'done'}
           aria-label={`Mark ${t.title} as ${t.status === 'done' ? 'not done' : 'done'}`}
-          onChange={(e) => void repos.tasks.update(t.id, { status: e.target.checked ? 'done' : 'todo' })}
+          onChange={(e) => {
+            const done = e.target.checked;
+            void repos.tasks.update(t.id, { status: done ? 'done' : 'todo' }).then(() => (done ? dispatch(db, [{ type: 'TaskCompleted', taskId: t.id }]) : undefined));
+          }}
         />
         <div className="min-w-0 flex-1">
           <p className={t.status === 'done' ? 'text-muted line-through' : 'text-ink'}>{t.title}</p>

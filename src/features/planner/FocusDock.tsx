@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, Pause, Play, SkipForward, Square, Timer } from 'lucide-react';
+import { ChevronDown, Coffee, Pause, Play, SkipForward, Square, Timer } from 'lucide-react';
 import type { FocusPreset } from '@core/types';
 import {
   FOCUS_PRESETS,
@@ -17,7 +17,9 @@ import {
 import { useWorkspace } from '@data/WorkspaceContext';
 import { useDbQuery } from '@data/hooks';
 import { abandonSession, completeSession, lastMicroStep, loadTimerState, saveMicroStep, saveTimerState, startSession } from '@data/focus';
-import { Button, Input, Select, cn } from '@ui/index';
+import { Badge, Button, Input, Select, cn } from '@ui/index';
+import { dispatch } from '@data/events';
+import { toDayKey } from '@core/time';
 import { newId } from '@features/common/time';
 import { useSettings } from '@features/common/useSettings';
 
@@ -36,6 +38,11 @@ export default function FocusDock() {
   const stateRef = useRef<FocusState | null>(null);
   stateRef.current = state;
   const last = useDbQuery((d) => lastMicroStep(d));
+  const breaks = useDbQuery(async (d) => {
+    const tz = (await d.settings.get('settings'))?.timeZone ?? 'UTC';
+    return d.breaks.where('day').equals(toDayKey(Date.now(), tz)).toArray();
+  });
+  const available = (breaks ?? []).filter((b) => !b.usedAt);
 
   useEffect(() => {
     if (!settings) return;
@@ -62,7 +69,9 @@ export default function FocusDock() {
       for (const t of ts) {
         if (t.type === 'focusCompleted') {
           if (t.sessionId) {
-            void completeSession(db, t.sessionId, new Date(t.atMs).toISOString());
+            const id = t.sessionId;
+            // Completed sessions can unlock Recovery Breaks (rule focus.unlockBreak).
+            void completeSession(db, id, new Date(t.atMs).toISOString()).then(() => dispatch(db, [{ type: 'FocusSessionCompleted', sessionId: id }]));
             setPromptFor(t.sessionId);
             setMicroStep('');
           }
@@ -187,6 +196,18 @@ export default function FocusDock() {
                   {formatClock(running ? remaining : d.focusMin * 60_000)}
                 </span>
               </div>
+              {available.length > 0 && state.phase !== 'focus' && (
+                <div className="flex items-center justify-between gap-2 rounded border border-band-light/40 px-2.5 py-2 text-xs" role="status">
+                  <span className="flex items-center gap-1.5 text-ink">
+                    <Coffee size={13} className="text-band-light" aria-hidden />
+                    Recovery Break unlocked: {available[0]!.minutes} min
+                    {available.length > 1 && <Badge mono>+{available.length - 1}</Badge>}
+                  </span>
+                  <Button size="sm" onClick={() => void db.breaks.update(available[0]!.id, { usedAt: new Date().toISOString() })}>
+                    Take break
+                  </Button>
+                </div>
+              )}
               {last?.nextMicroStep && state.phase !== 'break' && (
                 <p className="rounded border border-line px-2.5 py-2 text-xs text-muted">
                   <span className="block text-[10px] uppercase tracking-wide text-gold">Continue from</span>
@@ -253,6 +274,7 @@ export default function FocusDock() {
         <Timer size={15} className={running ? 'text-gold' : undefined} aria-hidden />
         <span>{PHASE_LABEL[state.phase]}</span>
         {running && <span className="font-mono">{formatClock(remaining)}</span>}
+        {!running && available.length > 0 && <Coffee size={13} className="text-band-light" aria-label={`${available.length} Recovery Break available`} />}
         {promptFor && !open && <span className="h-2 w-2 rounded-full bg-gold" aria-label="Micro-step prompt waiting" />}
       </button>
     </div>

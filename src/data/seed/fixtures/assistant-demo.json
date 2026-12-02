@@ -1,0 +1,118 @@
+[
+ {
+  "id": "soc-strong",
+  "mode": "socratic",
+  "prompt": "Examine me on strong induction",
+  "topicIds": [
+   "t-cs220-strong"
+  ],
+  "response": "Question: Ordinary induction assumes P(k) to prove P(k+1). Why is that not enough to prove that every integer n ≥ 2 is a product of primes, and what exactly does strong induction assume instead?\n\nModel answer: If k+1 is composite, k+1 = ab with 2 ≤ a, b ≤ k. Knowing only P(k) says nothing about a or b. Strong induction assumes P(2), …, P(k) all hold, so both a and b are products of primes, and therefore so is ab = k+1. If k+1 is prime it is trivially a product of one prime."
+ },
+ {
+  "id": "soc-avl",
+  "mode": "socratic",
+  "prompt": "Examine me on AVL rotations",
+  "topicIds": [
+   "t-cs201-avl",
+   "t-cs201-bst"
+  ],
+  "response": "Question: After inserting into the right subtree of a node's left child, the node's balance factor becomes +2. Which rotation, or pair of rotations, restores balance, and why does a single right rotation fail here?\n\nModel answer: This is the left-right case. First rotate left at the left child, turning it into the left-left case, then rotate right at the unbalanced node. A single right rotation would move the heavy inner subtree to the other side and leave the tree unbalanced by 2 in the opposite direction."
+ },
+ {
+  "id": "soc-vm",
+  "mode": "socratic",
+  "prompt": "Examine me on virtual memory",
+  "topicIds": [
+   "t-cs240-vm"
+  ],
+  "response": "Question: A process reads a virtual address whose page-table entry has the valid bit cleared. List, in order, what the hardware and the kernel do before the instruction completes.\n\nModel answer: The MMU raises a page fault. The kernel's handler chooses a victim frame (writing it to disk if dirty), loads the requested page from disk into that frame, updates the page-table entry with the frame number and sets the valid bit, then returns so the faulting instruction is restarted and now translates successfully [PDF p.2]."
+ },
+ {
+  "id": "simp-pigeonhole",
+  "mode": "simplifier",
+  "prompt": "Explain the pigeonhole principle",
+  "topicIds": [
+   "t-cs220-pigeonhole"
+  ],
+  "response": "If you have more items than boxes, at least one box must hold two or more items. That is the whole principle [Web §Statement].\n\nExample: in any group of thirteen people, two were born in the same month, because there are only twelve months [Web §Classic examples].\n\nIn proofs, the difficult step is deciding what the items and the boxes are. Once that is named, the counting is immediate [Web §Proof technique]."
+ },
+ {
+  "id": "simp-tlb",
+  "mode": "simplifier",
+  "prompt": "Explain the translation lookaside buffer",
+  "topicIds": [
+   "t-cs240-vm",
+   "t-cs240-cache"
+  ],
+  "response": "Every memory access needs a virtual address turned into a physical one, and that normally means reading the page table, which is itself in memory. The translation lookaside buffer (TLB) is a small cache inside the processor that remembers recent translations [PDF p.3].\n\nExample: a loop that walks an array touches the same few pages repeatedly. After the first access to each page, the TLB already holds its translation, so the page table is not read again."
+ },
+ {
+  "id": "simp-eigen",
+  "mode": "simplifier",
+  "prompt": "Explain eigenvalues simply",
+  "topicIds": [
+   "t-math210-eigen"
+  ],
+  "response": "Most vectors change direction when a matrix multiplies them. An eigenvector is a special vector whose direction does not change; the matrix only stretches or shrinks it. The stretch factor is the eigenvalue [YouTube 0:55].\n\nExample: for the matrix with rows (2, 1) and (1, 2), the vector (1, 1) becomes (3, 3), three times as long, so 3 is an eigenvalue [YouTube 6:17]."
+ },
+ {
+  "id": "prac-hash",
+  "mode": "practice",
+  "prompt": "Practice questions on hash tables",
+  "topicIds": [
+   "t-cs201-hashing"
+  ],
+  "response": "Four practice questions on hash tables. Save them to create flashcards for spaced repetition.",
+  "cards": [
+   {
+    "front": "What is the load factor of a hash table with n keys and m buckets?",
+    "back": "α = n / m"
+   },
+   {
+    "front": "What is the expected cost of an unsuccessful search with separate chaining under simple uniform hashing?",
+    "back": "Θ(1 + α)"
+   },
+   {
+    "front": "Why does resizing a hash table require rehashing every key?",
+    "back": "Each key's bucket index depends on m, so changing m changes where every key belongs."
+   },
+   {
+    "front": "Why does doubling the table size give amortised O(1) insertion?",
+    "back": "The total rehashing cost over n insertions is bounded by a geometric series, O(n) overall."
+   }
+  ]
+ },
+ {
+  "id": "prac-graphs",
+  "mode": "practice",
+  "prompt": "Practice questions on graph theory",
+  "topicIds": [
+   "t-cs220-graphs"
+  ],
+  "response": "Three practice questions on graph theory basics.",
+  "cards": [
+   {
+    "front": "State the handshake lemma.",
+    "back": "The sum of all vertex degrees equals 2|E|."
+   },
+   {
+    "front": "Why does every graph have an even number of odd-degree vertices?",
+    "back": "The degree sum 2|E| is even, so the odd degrees must pair up."
+   },
+   {
+    "front": "How many edges does a tree with n vertices have?",
+    "back": "n − 1"
+   }
+  ]
+ },
+ {
+  "id": "sched-thursday",
+  "mode": "schedule",
+  "prompt": "How should I prepare for Thursday?",
+  "topicIds": [
+   "t-cs220-induction",
+   "t-cs220-pigeonhole"
+  ],
+  "response": "Thursday is overloaded: the CS220 midterm at 10:00, two lectures, the Lab 4 deadline, and study blocks well above your six-hour capacity.\n\n1. Move the Lab 4 sessions to Monday and Tuesday afternoons; the lab is due Thursday night, but the work does not need to happen that day.\n2. Do the induction and pigeonhole revision on Wednesday, not on Thursday morning. Retrieval practice the day before an examination is more effective than cramming before it.\n3. Keep the football match on Thursday evening: it is pinned, and recovery after an examination is useful. The film has already been moved to the weekend.\n\nThe proposal below applies the rebalancer's moves. Review it and confirm to apply."
+ }
+]

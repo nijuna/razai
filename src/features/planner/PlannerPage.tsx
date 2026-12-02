@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarPlus, ChevronLeft, ChevronRight, Scale } from 'lucide-react';
+import { Download, CalendarPlus, ChevronLeft, ChevronRight, Coffee, Scale } from 'lucide-react';
 import type { Block, Course, DayKey, Task } from '@core/types';
 import { computeDailyLoad, type DailyLoad } from '@core/load';
-import { capacityForDays, rebalance } from '@core/planner';
-import { addDays, diffDays, toDayKey, weekDays, weekdayOf } from '@core/time';
+import { rebalance } from '@core/planner';
+import { effectiveCapacityMin } from '@core/leisure';
+import { splitByLocalDay, toMs } from '@core/time';
+import { addDays, dayRange, diffDays, toDayKey, weekDays } from '@core/time';
 import { useWorkspace } from '@data/WorkspaceContext';
 import { useDbQuery } from '@data/hooks';
-import { applyRebalance, undoRebalance, type RebalanceUndo } from '@data/planner';
-import { Button, Checkbox, ErrorBanner } from '@ui/index';
+import { applyRebalance, type RebalanceSummary } from '@data/planner';
+import { dispatch, undoEntry } from '@data/events';
+import { buildIcs } from '@data/export/ics';
+import { downloadBlob, fileStamp } from '@data/export/download';
+import { Badge, Button, Checkbox, ErrorBanner } from '@ui/index';
 import { useSettings } from '@features/common/useSettings';
 import { formatDay } from '@features/common/time';
 import { WeekGrid } from './WeekGrid';
@@ -33,14 +38,16 @@ export default function PlannerPage() {
   const settings = useSettings();
   const nowMs = useNow();
   const data = useDbQuery(async (d) => {
-    const [blocks, tasks, assessments, courses, anchor] = await Promise.all([
+    const [blocks, tasks, assessments, courses, anchor, capacity, breaks] = await Promise.all([
       d.blocks.toArray(),
       d.tasks.toArray(),
       d.assessments.toArray(),
       d.courses.toArray(),
       d.meta.get('demoAnchorMonday'),
+      d.capacity.toArray(),
+      d.breaks.toArray(),
     ]);
-    return { blocks, tasks, assessments, courses, demoAnchor: anchor?.value as string | undefined };
+    return { blocks, tasks, assessments, courses, capacity, breaks, demoAnchor: anchor?.value as string | undefined };
   });
 
   const [weekStart, setWeekStart] = useState<DayKey | null>(null);
@@ -49,7 +56,7 @@ export default function PlannerPage() {
   const [preview, setPreview] = useState<RebalancePreview | null>(null);
   const [rebalanceOpen, setRebalanceOpen] = useState(false);
   const [applying, setApplying] = useState(false);
-  const [lastApply, setLastApply] = useState<RebalanceUndo | null>(null);
+  const [lastApply, setLastApply] = useState<{ entryId: string; summary: RebalanceSummary; cascade: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const tz = settings?.timeZone ?? 'UTC';
@@ -66,6 +73,8 @@ export default function PlannerPage() {
   const taskMap = useMemo(() => new Map<string, Task>((data?.tasks ?? []).map((t) => [t.id, t])), [data]);
   const days = useMemo(() => (weekStart ? weekDays(weekStart) : []), [weekStart]);
 
+  // Weekday capacity minus adjustments such as a pinned live match (design §5.11).
+  const capacityOf = (day: DayKey): number => (settings ? effectiveCapacityMin(day, settings.capacityMinByWeekday, data?.capacity ?? []) : 0);
   const loadsFor = (blocks: Block[], forDays: DayKey[]): DailyLoad[] =>
     forDays.map((day) =>
       computeDailyLoad({
@@ -73,7 +82,7 @@ export default function PlannerPage() {
         blocks,
         tasks: taskMap,
         assessments: data?.assessments ?? [],
-        capacityMin: settings?.capacityMinByWeekday[weekdayOf(day)] ?? 0,
+        capacityMin: capacityOf(day),
         timeZone: tz,
       }),
     );
@@ -94,7 +103,7 @@ export default function PlannerPage() {
       tasks: data.tasks,
       blocks: data.blocks,
       assessments: data.assessments,
-      capacityMinByDay: capacityForDays(today, REBALANCE_HORIZON_DAYS, settings.capacityMinByWeekday),
+      capacityMinByDay: Object.fromEntries(dayRange(today, REBALANCE_HORIZON_DAYS).map((d) => [d, capacityOf(d)])),
       workingHours: settings.workingHours,
       interleave: settings.interleave,
     });
@@ -113,7 +122,8 @@ export default function PlannerPage() {
     if (!preview) return;
     setApplying(true);
     try {
-      setLastApply(await applyRebalance(db, preview.before, preview.result));
+      const r = await applyRebalance(db, preview.result);
+      setLastApply({ entryId: r.entry.id, summary: r.summary, cascade: r.cascade.map((c) => c.summary) });
       setRebalanceOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -122,8 +132,20 @@ export default function PlannerPage() {
     }
   };
 
+  const daysOf = (b: Pick<Block, 'start' | 'end'>) => splitByLocalDay(toMs(b.start), toMs(b.end), tz).map((x) => x.day);
+  // A manual move can change a day's load; let the cross-module rules react (e.g. defer heavy leisure).
   const onMove = (block: Block, times: { start: string; end: string }) =>
-    void repos.blocks.update(block.id, { ...times, origin: 'user' }).catch((e: unknown) => setError(String(e)));
+    void repos.blocks
+      .update(block.id, { ...times, origin: 'user' })
+      .then(() => dispatch(db, [{ type: 'BlocksChanged', days: [...daysOf(block), ...daysOf(times)] }]))
+      .catch((e: unknown) => setError(String(e)));
+  const exportIcs = async () => {
+    const now = new Date().toISOString();
+    downloadBlob(await buildIcs(db, now), `razai-schedule-${fileStamp(now)}.ics`, 'text/calendar;charset=utf-8');
+  };
+  const today = toDayKey(nowMs, tz);
+  const todayBreaks = data.breaks.filter((b) => b.day === today);
+  const availableBreaks = todayBreaks.filter((b) => !b.usedAt);
 
   return (
     <div className="flex flex-col gap-5">
@@ -149,6 +171,9 @@ export default function PlannerPage() {
           <Button size="sm" icon={<CalendarPlus size={14} />} onClick={() => setBlockDialog({ open: true, seed: { day: days[0] } })}>
             Add block
           </Button>
+          <Button size="sm" icon={<Download size={14} />} onClick={() => void exportIcs()}>
+            Export .ics
+          </Button>
           <Button size="sm" variant="primary" icon={<Scale size={14} />} onClick={openRebalance}>
             Rebalance
           </Button>
@@ -163,15 +188,33 @@ export default function PlannerPage() {
             <Button
               size="sm"
               onClick={() => {
-                void undoRebalance(db, lastApply).then(() => setLastApply(null));
+                void undoEntry(db, lastApply.entryId).then(() => setLastApply(null));
               }}
             >
               Undo
             </Button>
           }
         >
-          Rebalance applied: {lastApply.summary.moved} moved, {lastApply.summary.added} added, {lastApply.summary.removed} removed.
+          Rebalance applied: {lastApply.summary.moved} moved, {lastApply.summary.added} added, {lastApply.summary.removed} removed. Recorded in the Activity Log.
+          {lastApply.cascade.length > 0 && <span className="block text-xs text-muted">{lastApply.cascade.join(' ')}</span>}
         </ErrorBanner>
+      )}
+      {(todayBreaks.length > 0 || data.capacity.some((c) => days.includes(c.day))) && (
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted" role="status">
+          {todayBreaks.length > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <Coffee size={13} className="text-band-light" aria-hidden />
+              Recovery Breaks today: {availableBreaks.length} available of {todayBreaks.length} unlocked ({availableBreaks.reduce((s, b) => s + b.minutes, 0)} min)
+            </span>
+          )}
+          {data.capacity
+            .filter((c) => days.includes(c.day))
+            .map((c) => (
+              <Badge key={c.id} mono>
+                {formatDay(c.day)}: capacity −{c.minutes} min ({c.reason})
+              </Badge>
+            ))}
+        </div>
       )}
       {error && <ErrorBanner onDismiss={() => setError(null)}>{error}</ErrorBanner>}
 

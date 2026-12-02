@@ -18,6 +18,7 @@ export const API_ERROR_CODES = [
   'YOUTUBE_INVALID_URL',
   'YOUTUBE_TRANSCRIPT_UNAVAILABLE',
   'PROVIDER_ERROR',
+  'PROVIDER_KEY_MISSING',
   'AI_KEY_MISSING',
   'AI_PROVIDER_ERROR',
   'RATE_LIMITED',
@@ -88,6 +89,62 @@ export const YoutubeResponseSchema = z.object({
 });
 export type YoutubeResponse = z.infer<typeof YoutubeResponseSchema>;
 
+// ---------- GET /api/media/search ----------
+
+export const MEDIA_PROVIDERS = ['openlibrary', 'itunes', 'jikan', 'thesportsdb', 'tmdb'] as const;
+export type MediaProvider = (typeof MEDIA_PROVIDERS)[number];
+/** Keyless providers (TheSportsDB uses its public test key). TMDb is BYOK only (D6). */
+export const KEYLESS_PROVIDERS: readonly MediaProvider[] = ['openlibrary', 'itunes', 'jikan', 'thesportsdb'];
+
+export const MediaSearchQuerySchema = z.object({
+  provider: z.enum(MEDIA_PROVIDERS),
+  q: z.string().trim().min(1).max(200),
+  /** TheSportsDB: `team` (default) or `events` (next fixtures for `q` = team ID). TMDb: `movie`, `tv`, or `multi`. */
+  kind: z.enum(['team', 'events', 'movie', 'tv', 'multi']).optional(),
+});
+export type MediaSearchQuery = z.infer<typeof MediaSearchQuerySchema>;
+
+export const RecoveryCandidateSchema = z.object({
+  provider: z.enum(MEDIA_PROVIDERS),
+  externalId: z.string(),
+  kind: z.enum(['film', 'series', 'book', 'podcast', 'sport', 'workout', 'game', 'anime']),
+  title: z.string(),
+  subtitle: z.string().optional(),
+  year: z.number().int().optional(),
+  durationMin: z.number().int().positive().optional(),
+  liveAt: z.string().optional(),
+  url: z.string().optional(),
+});
+export type RecoveryCandidate = z.infer<typeof RecoveryCandidateSchema>;
+
+export const MediaSearchResponseSchema = z.object({ ok: z.literal(true), results: z.array(RecoveryCandidateSchema) });
+export type MediaSearchResponse = z.infer<typeof MediaSearchResponseSchema>;
+
+// ---------- POST /api/ai/chat ----------
+
+export const AI_PROVIDERS = ['openai', 'anthropic', 'gemini'] as const;
+export type AiProvider = (typeof AI_PROVIDERS)[number];
+export const DEFAULT_MODELS: Record<AiProvider, string> = {
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-3-5-haiku-latest',
+  gemini: 'gemini-2.0-flash',
+};
+export const MAX_AI_MESSAGES = 30;
+export const MAX_AI_CHARS = 60_000;
+
+export const AiChatRequestSchema = z
+  .object({
+    provider: z.enum(AI_PROVIDERS),
+    model: z.string().regex(/^[A-Za-z0-9._:-]{1,100}$/),
+    messages: z
+      .array(z.object({ role: z.enum(['system', 'user', 'assistant']), content: z.string().max(MAX_AI_CHARS) }))
+      .min(1)
+      .max(MAX_AI_MESSAGES),
+    maxTokens: z.number().int().min(16).max(4096).default(1024),
+  })
+  .refine((r) => r.messages.reduce((n, m) => n + m.content.length, 0) <= MAX_AI_CHARS, 'Messages are too long.');
+export type AiChatRequest = z.input<typeof AiChatRequestSchema>;
+
 // ---------- Helpers ----------
 
 export const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtube-nocookie.com'] as const;
@@ -129,6 +186,7 @@ export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
   YOUTUBE_INVALID_URL: 'Enter a YouTube video address (youtube.com/watch?v=… or youtu.be/…).',
   YOUTUBE_TRANSCRIPT_UNAVAILABLE: 'No transcript is available for this video. Paste a transcript to continue.',
   PROVIDER_ERROR: 'The metadata provider returned an error.',
+  PROVIDER_KEY_MISSING: 'TMDb search needs your own TMDb API key. Add it in Settings, or add the title manually.',
   AI_KEY_MISSING: 'Add an API key in Settings to use generated answers.',
   AI_PROVIDER_ERROR: 'The AI provider returned an error.',
   RATE_LIMITED: 'Too many requests. Wait a minute and try again.',

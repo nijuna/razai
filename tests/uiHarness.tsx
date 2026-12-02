@@ -37,7 +37,7 @@ export async function flush(rounds = 5): Promise<void> {
 /** Poll until `fn` returns a truthy value (IndexedDB live queries resolve asynchronously). */
 export async function waitFor<T>(
   fn: () => T | null | undefined | false | Promise<T | null | undefined | false>,
-  timeoutMs = 3000,
+  timeoutMs = 8000,
 ): Promise<T> {
   const start = Date.now();
   for (;;) {

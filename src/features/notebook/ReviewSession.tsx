@@ -24,8 +24,11 @@ export function ReviewSession({ timeZone }: { timeZone: string }) {
 
   // Pick up cards added or edited in notes since the last visit.
   useEffect(() => {
-    void syncAllCards(db, new Date().toISOString()).then(() => setSynced(true));
-  }, [db]);
+    const now = new Date().toISOString();
+    void syncAllCards(db, now)
+      .then(() => syncReviewTasks(db, now, timeZone))
+      .then(() => setSynced(true));
+  }, [db, timeZone]);
 
   const queue = useMemo(() => dueCards(cards ?? [], now), [cards, now]);
   const noteById = useMemo(() => new Map<string, Note>((notes ?? []).map((n) => [n.id, n])), [notes]);
@@ -39,7 +42,7 @@ export function ReviewSession({ timeZone }: { timeZone: string }) {
     setReviewed((n) => n + 1);
     setRevealed(false);
     setNow(at);
-    if (queue.length === 1) await syncReviewTasks(db, at, timeZone);
+
   };
 
   useEffect(() => {

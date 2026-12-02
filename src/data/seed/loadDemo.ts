@@ -6,12 +6,15 @@ import Dexie from 'dexie';
 import type { ISO } from '@core/types';
 import { dbNameFor } from '../db';
 import { getDb, releaseDb } from '../workspace';
-import { syncReviewTasks } from '../cards';
+import { dispatch } from '../events';
+import { dayRange, toDayKey } from '@core/time';
 
 export interface LoadDemoResult {
   anchorMonday: string;
   overloadedDay: string;
   counts: Record<string, number>;
+  /** Rules that produced Activity Log entries during seeding. */
+  activity: string[];
   elapsedMs: number;
 }
 
@@ -46,10 +49,11 @@ export async function loadDemoStudent(now: ISO, timeZone: string, clockMs: () =>
     ]);
   });
 
-  // FSRS reviews become Planner tasks (design §5.7).
-  await syncReviewTasks(db, now, timeZone);
+  // Run the cross-module rules once so the Activity Log starts populated (design §9):
+  // the overloaded Thursday defers the heavy film, and due flashcards become Planner tasks.
+  const entries = await dispatch(db, [{ type: 'BlocksChanged', days: dayRange(toDayKey(now, timeZone), 21) }, { type: 'CardsSynced' }], { now });
 
   const counts: Record<string, number> = {};
   for (const t of db.tables) counts[t.name] = await t.count();
-  return { anchorMonday: bundle.anchorMonday, overloadedDay: bundle.overloadedDay, counts, elapsedMs: clockMs() - t0 };
+  return { anchorMonday: bundle.anchorMonday, overloadedDay: bundle.overloadedDay, counts, activity: entries.map((e) => e.rule), elapsedMs: clockMs() - t0 };
 }

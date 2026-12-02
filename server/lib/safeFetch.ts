@@ -16,6 +16,8 @@ export interface SafeFetchOptions {
   /** Lower-case media types to accept, e.g. `text/html`. Empty accepts any. */
   accept: readonly string[];
   acceptHeader?: string;
+  /** Extra request headers (e.g. a user's provider key). Never logged. */
+  headers?: Record<string, string>;
   timeoutMs?: number;
   maxRedirects?: number;
   lookup?: LookupAll;
@@ -64,6 +66,7 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions): Promise
           'user-agent': USER_AGENT,
           accept: opts.acceptHeader ?? (opts.accept.length ? opts.accept.join(', ') : '*/*'),
           'accept-language': 'en',
+          ...opts.headers,
         },
       });
     } catch (e) {

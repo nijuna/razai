@@ -1,18 +1,19 @@
 /** Recall Lab persistence: Blurting attempts and the Concept Gap signals their misses produce. */
-import type { BlurtAttempt, ID, ISO, SyllabusTopic } from '@core/types';
-import { missesToGapSignals, type RecallDiff } from '@core/recall';
+import type { ActivityEntry, BlurtAttempt, ID, ISO } from '@core/types';
+import type { RecallDiff } from '@core/recall';
 import type { RazaiDB } from './db';
 import { write } from './repositories/base';
+import { dispatch } from './events';
 
 /**
- * Save an attempt and its gap signals in one transaction. In Version 3 the
- * signal step moves into the `recall.blurtToGaps` cross-module rule.
+ * Save an attempt, then dispatch `BlurtScored`; the `recall.blurtToGaps` rule
+ * turns the missed terms into Concept Gap signals with an Activity Log entry.
  */
 export async function saveBlurtAttempt(
   db: RazaiDB,
-  input: { sourceId: ID; topicIds: ID[]; recallText: string; diff: RecallDiff; topics: readonly SyllabusTopic[] },
+  input: { sourceId: ID; topicIds: ID[]; recallText: string; diff: RecallDiff; courseId?: ID },
   now: ISO,
-): Promise<BlurtAttempt> {
+): Promise<{ attempt: BlurtAttempt; entries: ActivityEntry[] }> {
   const attempt: BlurtAttempt = {
     id: crypto.randomUUID(),
     sourceId: input.sourceId,
@@ -23,14 +24,9 @@ export async function saveBlurtAttempt(
     score: input.diff.score,
     at: now,
   };
-  const signals = missesToGapSignals(input.diff.missed, input.topics, now);
-  await write(db, () =>
-    db.transaction('rw', [db.blurts, db.gapSignals], async () => {
-      await db.blurts.add(attempt);
-      if (signals.length) await db.gapSignals.bulkAdd(signals);
-    }),
-  );
-  return attempt;
+  await write(db, () => db.blurts.add(attempt));
+  const entries = await dispatch(db, [{ type: 'BlurtScored', attemptId: attempt.id, missed: input.diff.missed, ...(input.courseId ? { courseId: input.courseId } : {}) }], { now });
+  return { attempt, entries };
 }
 
 /** SQ3R progress per source, stored in `meta` under `sq3r:<sourceId>`. */

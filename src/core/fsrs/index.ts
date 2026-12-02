@@ -128,7 +128,8 @@ export function toReviewTasks(
     .map(([id, g]) => ({
       id,
       ...(g.courseId ? { courseId: g.courseId } : {}),
-      title: `Review ${g.count} ${g.count === 1 ? 'card' : 'cards'}`,
+      // A stable title, so a review session only changes a task when its duration changes.
+      title: 'Flashcard review',
       durationMin: Math.max(5, Math.ceil((g.count * secondsPerCard) / 60 / 5) * 5),
       weight: 1 as const,
       deadline: new Date(startOfDayMs(addDays(g.day, 1), timeZone)).toISOString(),

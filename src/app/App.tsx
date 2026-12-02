@@ -1,5 +1,5 @@
-import { Suspense, lazy, useCallback, useRef } from 'react';
-import { GraduationCap } from 'lucide-react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { GraduationCap, MessageSquareText } from 'lucide-react';
 import { WorkspaceProvider, useWorkspace } from '@data/WorkspaceContext';
 import { Badge, Button, ErrorBanner, cn } from '@ui/index';
 import { MODULES, MODULE_KEYS, type ModuleKey } from './modules';
@@ -19,6 +19,14 @@ export function App() {
 
 // The dock is global (it keeps running across modules) but loads in its own chunk.
 const FocusDock = lazy(() => import('@features/planner/FocusDock'));
+const QuickDrawer = lazy(() => import('@features/assistant/QuickDrawer'));
+
+/** Ctrl+J (the browser's downloads shortcut is overridden) and Ctrl+Shift+K open the Study Assistant (C13). */
+export const isDrawerShortcut = (e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>): boolean => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return false;
+  const k = e.key.toLowerCase();
+  return (k === 'j' && !e.shiftKey) || (k === 'k' && e.shiftKey);
+};
 
 const SIDEBAR = { fallback: 264, min: 200, max: 360 };
 
@@ -29,6 +37,17 @@ function Shell() {
   const goPlanner = useCallback(() => setActive('planner'), [setActive]);
   const demo = useDemoLoader(goPlanner);
   const current = MODULES.find((m) => m.key === active) ?? MODULES[0]!;
+  const [drawer, setDrawer] = useState(false);
+  const closeDrawer = useCallback(() => setDrawer(false), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!isDrawerShortcut(e)) return;
+      e.preventDefault();
+      setDrawer((d) => !d);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <NavigationProvider setActive={setActive}>
@@ -78,6 +97,9 @@ function Shell() {
             {demo.lastElapsedMs !== null && (
               <span className="font-mono text-xs text-muted">Seeded in {Math.round(demo.lastElapsedMs)} ms</span>
             )}
+            <Button icon={<MessageSquareText size={14} />} onClick={() => setDrawer(true)} aria-keyshortcuts="Control+J Control+Shift+K" title="Study Assistant (Ctrl+J)">
+              Study Assistant
+            </Button>
             <Button variant="primary" onClick={demo.load} busy={demo.busy}>
               {workspaceId === 'demo' ? 'Reset Demo' : 'Load Demo Student'}
             </Button>
@@ -100,6 +122,11 @@ function Shell() {
       <Suspense fallback={null}>
         <FocusDock key={`${workspaceId}:${generation}`} />
       </Suspense>
+      {drawer && (
+        <Suspense fallback={null}>
+          <QuickDrawer key={`${workspaceId}:${generation}`} onClose={closeDrawer} />
+        </Suspense>
+      )}
     </div>
     </NavigationProvider>
   );

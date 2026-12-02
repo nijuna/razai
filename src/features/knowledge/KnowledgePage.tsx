@@ -9,6 +9,7 @@ import { useDebouncedCallback } from '@features/common/useDebounced';
 import { newId } from '@features/common/time';
 import { MarkdownView } from './MarkdownView';
 import { syncCardsForNote } from '@data/cards';
+import { dispatch } from '@data/events';
 import { useNavIntent, useNavigate } from '@app/navigation';
 import type { GraphNode } from '@core/graph';
 
@@ -192,7 +193,10 @@ function NoteEditor({ note, notes, courses, onOpen, onCreate, onDeleted }: Edito
       .update(note.id, changes)
       .then(async () => {
         // Keep flashcards in step with ==cloze== and Q::A lines (review history is kept by card ID).
-        if (changes.body !== undefined) await syncCardsForNote(db, { ...note, body: changes.body }, new Date().toISOString());
+        if (changes.body !== undefined) {
+          await syncCardsForNote(db, { ...note, body: changes.body }, new Date().toISOString());
+          await dispatch(db, [{ type: 'NoteSaved', noteId: note.id }]);
+        }
       })
       .then(() => setStatus('saved'));
   }, 500);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Block, BlockKind, Course, Task } from '@core/types';
-import { toDayKey, zonedTimeToMs } from '@core/time';
+import { splitByLocalDay, toDayKey, toMs, zonedTimeToMs } from '@core/time';
+import { dispatch } from '@data/events';
 import { useWorkspace } from '@data/WorkspaceContext';
 import { Button, Checkbox, Dialog, Field, Input, Select } from '@ui/index';
 import { formatTime, hhmmToMinutes, newId } from '@features/common/time';
@@ -73,7 +74,8 @@ function toDraft(seed: BlockDraftSeed, tz: string): Draft {
 
 /** Accessible alternative to drag-and-drop: edit every block field with the keyboard. */
 export function BlockDialog({ open, seed, courses, tasks, timeZone, onClose }: Props) {
-  const { repos } = useWorkspace();
+  const { repos, db } = useWorkspace();
+  const daysOf = (start: string, end: string) => splitByLocalDay(toMs(start), toMs(end), timeZone).map((x) => x.day);
   const [d, setD] = useState<Draft>(() => toDraft(seed, timeZone));
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -105,12 +107,16 @@ export function BlockDialog({ open, seed, courses, tasks, timeZone, onClose }: P
       pinned: d.pinned,
       origin: seed.block?.origin ?? 'user',
     });
+    const changed = [...daysOf(new Date(startMs).toISOString(), new Date(endMs).toISOString()), ...(seed.block ? daysOf(seed.block.start, seed.block.end) : [])];
     onClose();
+    await dispatch(db, [{ type: 'BlocksChanged', days: changed }]);
   };
 
   const remove = async () => {
-    if (seed.block) await repos.blocks.delete(seed.block.id);
+    const removed = seed.block;
+    if (removed) await repos.blocks.delete(removed.id);
     onClose();
+    if (removed) await dispatch(db, [{ type: 'BlocksChanged', days: daysOf(removed.start, removed.end) }]);
   };
 
   const linkable = tasks.filter((t) => t.status === 'todo' || t.id === d.taskId);

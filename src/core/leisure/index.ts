@@ -10,7 +10,7 @@
  */
 import type { Block, CapacityAdjustment, DayKey, FocusSession, ID, ISO, RecoveryItem } from '../types';
 import type { DailyLoad, LoadBand } from '../load';
-import { MINUTE_MS, addDays, diffDays, toDayKey, toISO, toMs, weekdayOf, zonedTimeToMs, minuteOfDay } from '../time';
+import { MINUTE_MS, addDays, toDayKey, toISO, toMs, weekdayOf, zonedTimeToMs, minuteOfDay } from '../time';
 
 export const DEFER_HORIZON_DAYS = 14;
 export const LIVE_MATCH_BUFFER_MIN = 30;
@@ -181,5 +181,3 @@ export function breakUnlocks(sessions: readonly FocusSession[], day: DayKey, tim
   return { unlocked: breaks.length, minutes: breaks.reduce((s, b) => s + b.minutes, 0), breaks };
 }
 
-/** Days from `a` to `b`, re-exported for rule summaries. */
-export const daysBetween = diffDays;

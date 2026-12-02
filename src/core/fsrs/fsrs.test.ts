@@ -81,9 +81,9 @@ describe('core/fsrs toReviewTasks', () => {
   it('groups cards by course and due day with stable IDs', () => {
     const tasks = toReviewTasks(cards, NOW, TZ);
     expect(tasks.map((t) => [t.id, t.title, t.durationMin])).toEqual([
-      ['fsrs-c1-2026-10-26', 'Review 2 cards', 5],
-      ['fsrs-c1-2026-10-28', 'Review 1 card', 5],
-      ['fsrs-general-2026-10-26', 'Review 1 card', 5],
+      ['fsrs-c1-2026-10-26', 'Flashcard review', 5],
+      ['fsrs-c1-2026-10-28', 'Flashcard review', 5],
+      ['fsrs-general-2026-10-26', 'Flashcard review', 5],
     ]);
     const t = tasks[0]!;
     expect(t).toMatchObject({ courseId: 'c1', weight: 1, source: 'fsrs', status: 'todo', splittable: true });

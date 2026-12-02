@@ -4,7 +4,8 @@ import { capacityForDays, rebalance } from '@core/planner';
 import { toDayKey } from '@core/time';
 import { loadDemoStudent } from './seed/loadDemo';
 import { getDb, releaseDb } from './workspace';
-import { applyRebalance, deleteTaskWithBlocks, undoRebalance } from './planner';
+import { applyRebalance, deleteTaskWithBlocks } from './planner';
+import { undoEntry } from './events';
 
 const NOW = '2026-10-26T03:00:00.000Z';
 const TZ = 'Asia/Karachi';
@@ -33,14 +34,18 @@ describe('planner data operations', () => {
     });
     expect(result.diff.length).toBeGreaterThan(0);
 
-    const undo = await applyRebalance(db, before, result);
+    const { entry, summary } = await applyRebalance(db, result, { now: NOW });
     const after = await db.blocks.toArray();
-    const byId = (xs: typeof before) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
-    expect(byId(after)).toEqual(byId(result.blocks));
-    expect(undo.summary.moved + undo.summary.added + undo.summary.removed).toBe(result.diff.length);
+    const ids = (xs: typeof before) => [...xs].sort((a, b) => a.id.localeCompare(b.id)).map((b) => `${b.id}@${b.start}-${b.end}`);
+    expect(ids(after)).toEqual(ids(result.blocks));
+    expect(summary.moved + summary.added + summary.removed).toBe(result.diff.length);
+    const logged = (await db.activity.get(entry.id))!;
+    expect(logged).toMatchObject({ rule: 'planner.rebalance', origin: 'user', module: 'planner', undone: false });
 
-    await undoRebalance(db, undo);
-    expect(byId(await db.blocks.toArray())).toEqual(byId(before));
+    expect(await undoEntry(db, entry.id)).toBe(true);
+    expect(ids(await db.blocks.toArray())).toEqual(ids(before));
+    expect((await db.activity.get(entry.id))!.undone).toBe(true);
+    expect(await undoEntry(db, entry.id)).toBe(false);
   });
 
   it('deletes a task with its unpinned blocks', async () => {

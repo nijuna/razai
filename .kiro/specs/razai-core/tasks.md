@@ -138,38 +138,38 @@ Rules for every task:
 
 ## Version 3 — Cross-Module Chimera, Leisure & Study Assistant (Day 3)
 
-- [ ] 22. Cross-module rules and dispatcher `P0`
-  - [ ] 22.1 Implement `core/rules` types and the rules `leisure.deferOnOverload`, `leisure.protectLiveMatch`, `focus.unlockBreak`, `recall.blurtToGaps`, `recall.lapseToGaps`, `notes.cardsToPlanner`, and `assistant.calibrationToGaps`. _§5.12_
-  - [ ] 22.2 Implement `core/leisure` `planLeisure` and `breakUnlocks`; tests P-37, P-38, P-39 (integration with `rebalance`). _§5.11_
-  - [ ] 22.3 Implement the `data/events.ts` dispatcher: snapshot, fixed rule order, idempotency, one Dexie transaction per cascade step, depth limit 3, Activity Log writes, and Undo. _§5.12, C9_
-  - [ ] 22.4 Tests (`ui` project with `fake-indexeddb`): P-40 (property), P-41, P-42.
-  - [ ] 22.5 Wire up event emission in Planner, Focus Timer, Blurting, Review, Notes, Leisure, and Assistant.
-  - [ ] 22.6 Add the remaining seed invariants: a card due today, at least 2 Concept Gaps (one with an assessment due within 14 days), and a deferral entry in the Activity Log after seeding. _§9_
+- [x] 22. Cross-module rules and dispatcher `P0`
+  - [x] 22.1 Implement `core/rules` types and the rules `leisure.deferOnOverload`, `leisure.protectLiveMatch`, `focus.unlockBreak`, `recall.blurtToGaps`, `recall.lapseToGaps`, `notes.cardsToPlanner`, and `assistant.calibrationToGaps`. _§5.12_
+  - [x] 22.2 Implement `core/leisure` `planLeisure` and `breakUnlocks`; tests P-37, P-38, P-39 (integration with `rebalance`). _§5.11_
+  - [x] 22.3 Implement the `data/events.ts` dispatcher: snapshot, fixed rule order, idempotency, one Dexie transaction per cascade step, depth limit 3, Activity Log writes, and Undo. _§5.12, C9_
+  - [x] 22.4 Tests (`ui` project with `fake-indexeddb`): P-40 (property), P-41, P-42.
+  - [x] 22.5 Wire up event emission in Planner, Focus Timer, Blurting, Review, Notes, Leisure, and Assistant.
+  - [x] 22.6 Add the remaining seed invariants: a card due today, at least 2 Concept Gaps (one with an assessment due within 14 days), and a deferral entry in the Activity Log after seeding. _§9_
   - _Requirements: V3.2, V2.3, V2.5_
 
-- [ ] 23. Leisure & Recovery `P0`
-  - [ ] 23.1 `GET /api/media/search` for Open Library, iTunes Search, Jikan, and TheSportsDB (keyless), mapped to `RecoveryCandidate`; TMDb only with `X-User-Key` (D6) `P2`; route tests with mocked upstreams.
-  - [ ] 23.2 Leisure UI: tabs per kind, search, manual add, progress status, a workout log, intensity setting, "Schedule" into the Planner, and "Pin live match".
-  - [ ] 23.3 Show granted Recovery Breaks in the Focus Timer dock and on the Planner.
+- [x] 23. Leisure & Recovery `P0`
+  - [x] 23.1 `GET /api/media/search` for Open Library, iTunes Search, Jikan, and TheSportsDB (keyless), mapped to `RecoveryCandidate`; TMDb only with `X-User-Key` (D6) `P2`; route tests with mocked upstreams.
+  - [x] 23.2 Leisure UI: tabs per kind, search, manual add, progress status, a workout log, intensity setting, "Schedule" into the Planner, and "Pin live match".
+  - [x] 23.3 Show granted Recovery Breaks in the Focus Timer dock and on the Planner.
   - _Requirements: V3.1, V3.2_
 
-- [ ] 24. Study Assistant + Quick Drawer `P0`
-  - [ ] 24.1 Implement `core/ai`: `fenceUntrusted`, `buildPrompt` per mode, `ScheduleProposalSchema`, and `lookupDemoResponse`; tests P-46 (property) and P-47. _§5.14_
-  - [ ] 24.2 `POST /api/ai/chat` BYOK proxy for OpenAI, Anthropic, and Gemini with streaming, `AI_KEY_MISSING`, and `AI_PROVIDER_ERROR`; route tests with mocked providers, and a test that the key is not logged. _§8.1_
-  - [ ] 24.3 Settings: one key per provider stored in `secrets`, a model selector, and "Remove key". Exclude keys from all exports.
-  - [ ] 24.4 Assistant page and Quick Drawer (`Ctrl+J` with `preventDefault`, plus `Ctrl+Shift+K` and a toolbar button) with four modes; zero-key behaviour per §8.3; a "Cached demo response" label.
-  - [ ] 24.5 Metacognitive Confidence Calibration: a 1–5 rating before reveal, a right/wrong self-mark, and a calibration chart `P2`. Emits `ConfidenceRecorded`.
-  - [ ] 24.6 Confirm dialog with a diff for every AI-proposed mutation (schedule, cards, notes); applied changes are logged with `origin: 'ai'` and Undo. _§8.2_
+- [x] 24. Study Assistant + Quick Drawer `P0`
+  - [x] 24.1 Implement `core/ai`: `fenceUntrusted`, `buildPrompt` per mode, `ScheduleProposalSchema`, and `lookupDemoResponse`; tests P-46 (property) and P-47. _§5.14_
+  - [x] 24.2 `POST /api/ai/chat` BYOK proxy for OpenAI, Anthropic, and Gemini with streaming, `AI_KEY_MISSING`, and `AI_PROVIDER_ERROR`; route tests with mocked providers, and a test that the key is not logged. _§8.1_
+  - [x] 24.3 Settings: one key per provider stored in `secrets`, a model selector, and "Remove key". Exclude keys from all exports.
+  - [x] 24.4 Assistant page and Quick Drawer (`Ctrl+J` with `preventDefault`, plus `Ctrl+Shift+K` and a toolbar button) with four modes; zero-key behaviour per §8.3; a "Cached demo response" label.
+  - [x] 24.5 Metacognitive Confidence Calibration: a 1–5 rating before reveal, a right/wrong self-mark, and a calibration chart `P2`. Emits `ConfidenceRecorded`.
+  - [x] 24.6 Confirm dialog with a diff for every AI-proposed mutation (schedule, cards, notes); applied changes are logged with `origin: 'ai'` and Undo. _§8.2_
   - _Requirements: V3.3_
 
-- [ ] 25. Activity Log and exports `P0`
-  - [ ] 25.1 Activity Log view: chronological feed, module filter, cause → effect summary, and Undo per entry.
-  - [ ] 25.2 Implement `core/ical` `toICS`; tests P-43, P-44 (property), P-45 (`ical.js` round-trip). Add a 1-click `.ics` download from the Planner. _§5.13_
-  - [ ] 25.3 1-click `.zip` Markdown workspace export with `fflate` (notes as `.md` named by slug, plus source transcripts as `.md`), excluding secrets. `P1`
-  - [ ] 25.4 JSON backup export/import in Settings, excluding secrets. _C6_ `P1`
+- [x] 25. Activity Log and exports `P0`
+  - [x] 25.1 Activity Log view: chronological feed, module filter, cause → effect summary, and Undo per entry.
+  - [x] 25.2 Implement `core/ical` `toICS`; tests P-43, P-44 (property), P-45 (`ical.js` round-trip). Add a 1-click `.ics` download from the Planner. _§5.13_
+  - [x] 25.3 1-click `.zip` Markdown workspace export with `fflate` (notes as `.md` named by slug, plus source transcripts as `.md`), excluding secrets. `P1`
+  - [x] 25.4 JSON backup export/import in Settings, excluding secrets. _C6_ `P1`
   - _Requirements: V3.4_
 
-- [ ] 26. **Version 3 gate** — run `npm run lint && npm test`; walk the cross-module cascades: overloaded Thursday → film deferred to the weekend; pinned match → study front-loaded; two focus sessions → break unlocked; Blurting miss → Concept Gap; Undo from the Activity Log.
+- [x] 26. **Version 3 gate** — run `npm run lint && npm test`; walk the cross-module cascades: overloaded Thursday → film deferred to the weekend; pinned match → study front-loaded; two focus sessions → break unlocked; Blurting miss → Concept Gap; Undo from the Activity Log.
 
 ---
 

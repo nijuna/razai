@@ -1,62 +1,40 @@
-/** Planner write operations: apply and undo a rebalance proposal, delete tasks. */
-import type { Block, ID } from '@core/types';
+/** Planner write operations: apply a rebalance proposal (undoable via the Activity Log) and delete tasks. */
+import type { ActivityEntry, ID } from '@core/types';
 import type { RebalanceResult } from '@core/planner';
+import { effectsFromRebalance } from '@core/rules';
 import type { RazaiDB } from './db';
 import { write } from './repositories/base';
+import { recordAction } from './events';
 
-export interface RebalanceUndo {
-  /** Original versions of blocks that were moved or removed. */
-  restore: Block[];
-  /** IDs of blocks the rebalance created. */
-  removeIds: ID[];
-  summary: { moved: number; added: number; removed: number };
+export interface RebalanceSummary {
+  moved: number;
+  added: number;
+  removed: number;
 }
 
-/** Persist a rebalance proposal in one transaction and return what is needed to undo it. */
-export async function applyRebalance(db: RazaiDB, before: readonly Block[], result: RebalanceResult): Promise<RebalanceUndo> {
-  const beforeById = new Map(before.map((b) => [b.id, b]));
-  const afterById = new Map(result.blocks.map((b) => [b.id, b]));
-  const toPut: Block[] = [];
-  const toDelete: ID[] = [];
-  const restore: Block[] = [];
-  const removeIds: ID[] = [];
-  const summary = { moved: 0, added: 0, removed: 0 };
-  for (const d of result.diff) {
-    if (d.kind === 'removed') {
-      toDelete.push(d.blockId);
-      const orig = beforeById.get(d.blockId);
-      if (orig) restore.push(orig);
-      summary.removed++;
-    } else {
-      const next = afterById.get(d.blockId);
-      if (!next) continue;
-      toPut.push(next);
-      if (d.kind === 'moved') {
-        const orig = beforeById.get(d.blockId);
-        if (orig) restore.push(orig);
-        summary.moved++;
-      } else {
-        removeIds.push(d.blockId);
-        summary.added++;
-      }
-    }
-  }
-  await write(db, () =>
-    db.transaction('rw', db.blocks, async () => {
-      await db.blocks.bulkDelete(toDelete);
-      await db.blocks.bulkPut(toPut);
-    }),
-  );
-  return { restore, removeIds, summary };
-}
+export const summariseDiff = (result: RebalanceResult): RebalanceSummary => ({
+  moved: result.diff.filter((d) => d.kind === 'moved').length,
+  added: result.diff.filter((d) => d.kind === 'added').length,
+  removed: result.diff.filter((d) => d.kind === 'removed').length,
+});
 
-export async function undoRebalance(db: RazaiDB, undo: RebalanceUndo): Promise<void> {
-  await write(db, () =>
-    db.transaction('rw', db.blocks, async () => {
-      await db.blocks.bulkDelete(undo.removeIds);
-      await db.blocks.bulkPut(undo.restore);
-    }),
+/** Persist a rebalance proposal in one transaction, logged with Undo in the Activity Log. */
+export async function applyRebalance(db: RazaiDB, result: RebalanceResult, opts: { now?: string } = {}): Promise<{ entry: ActivityEntry; summary: RebalanceSummary; cascade: ActivityEntry[] }> {
+  const summary = summariseDiff(result);
+  const unscheduled = result.unscheduled.length ? `; ${result.unscheduled.length} task(s) could not be scheduled` : '';
+  const { entry, cascade } = await recordAction(
+    db,
+    {
+      rule: 'planner.rebalance',
+      module: 'planner',
+      origin: 'user',
+      cause: 'user',
+      summary: `Rebalance applied: ${summary.moved} moved, ${summary.added} added, ${summary.removed} removed${unscheduled}.`,
+      effects: effectsFromRebalance(result),
+    },
+    opts,
   );
+  return { entry, summary, cascade };
 }
 
 /** Delete a task and its unpinned blocks. Pinned blocks are kept and unlinked. */

@@ -7,12 +7,15 @@ import {
   ERROR_MESSAGES,
   ErrorEnvelopeSchema,
   HealthResponseSchema,
+  MediaSearchResponseSchema,
   PdfIntakeResponseSchema,
   WebIntakeResponseSchema,
   YoutubeResponseSchema,
   type ApiError,
   type ApiErrorCode,
   type HealthResponse,
+  type MediaSearchQuery,
+  type MediaSearchResponse,
   type PdfIntakeResponse,
   type WebIntakeResponse,
   type YoutubeResponse,
@@ -73,4 +76,10 @@ export const api = {
     return call('/api/intake/pdf', { method: 'POST', body: form }, PdfIntakeResponseSchema, { timeoutMs: 60_000, ...o });
   },
   youtube: (url: string, o?: CallOptions): Promise<Result<YoutubeResponse>> => call('/api/media/youtube', json({ url }), YoutubeResponseSchema, o),
+  mediaSearch: (query: MediaSearchQuery, userKey?: string, o?: CallOptions): Promise<Result<MediaSearchResponse>> => {
+    const qs = new URLSearchParams({ provider: query.provider, q: query.q, ...(query.kind ? { kind: query.kind } : {}) });
+    return call(`/api/media/search?${qs}`, { method: 'GET', ...(userKey ? { headers: { 'x-user-key': userKey } } : {}) }, MediaSearchResponseSchema, o);
+  },
 };
+
+export const apiBase = base;

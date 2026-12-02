@@ -1,10 +1,13 @@
 import { Router } from 'express';
-import { YoutubeRequestSchema, parseYoutubeVideoId, type YoutubeResponse } from '../../shared/api.js';
+import { MediaSearchQuerySchema, YoutubeRequestSchema, parseYoutubeVideoId, type MediaSearchResponse, type YoutubeResponse } from '../../shared/api.js';
+import { searchMedia } from '../lib/mediaSearch.js';
+import type { SafeFetchOptions } from '../lib/safeFetch.js';
 import { ApiFailure, route } from '../lib/errors.js';
 import { libraryTranscripts, TRANSCRIPT_TIMEOUT_MS, type TranscriptFetcher } from '../lib/transcripts.js';
 
 export interface MediaDeps {
   transcripts?: TranscriptFetcher;
+  fetch?: Pick<SafeFetchOptions, 'lookup' | 'dispatcherFor' | 'timeoutMs'>;
   transcriptTimeoutMs?: number;
 }
 
@@ -34,6 +37,19 @@ export function mediaRouter(deps: MediaDeps = {}): Router {
       } finally {
         clearTimeout(timer);
       }
+    }),
+  );
+
+  r.get(
+    '/search',
+    route(async (req, res) => {
+      const query = MediaSearchQuerySchema.safeParse(req.query);
+      if (!query.success) throw new ApiFailure('INVALID_INPUT', 'Send provider and q query parameters.');
+      // Only TMDb uses a key, and only the user's own (D6).
+      const key = query.data.provider === 'tmdb' ? req.get('x-user-key')?.trim() || undefined : undefined;
+      const results = await searchMedia(query.data, key, deps.fetch);
+      const out: MediaSearchResponse = { ok: true, results };
+      res.json(out);
     }),
   );
 

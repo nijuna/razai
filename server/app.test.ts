@@ -8,7 +8,7 @@ describe('server app', () => {
   it('reports health with security headers and no x-powered-by', async () => {
     const res = await request(createApp({ log: quiet })).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, version: '0.2.0' });
+    expect(res.body).toEqual({ ok: true, version: '0.3.0' });
     expect(res.headers['x-powered-by']).toBeUndefined();
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['content-security-policy']).toContain("default-src 'none'");

@@ -10,8 +10,9 @@ import { envelope, errorHandler } from './lib/errors.js';
 import { consoleSink, requestLogger, type LogSink } from './lib/logger.js';
 import { intakeRouter, type IntakeDeps } from './routes/intake.js';
 import { mediaRouter, type MediaDeps } from './routes/media.js';
+import { aiRouter, type AiDeps } from './routes/ai.js';
 
-export const API_VERSION = '0.2.0';
+export const API_VERSION = '0.3.0';
 export type { ApiErrorBody } from './lib/types.js';
 
 export interface AppOptions {
@@ -22,6 +23,7 @@ export interface AppOptions {
   trustProxy?: number | boolean | string;
   intake?: IntakeDeps;
   media?: MediaDeps;
+  ai?: AiDeps;
 }
 
 export const DEFAULT_RATE_LIMIT = { windowMs: 60_000, limit: 60, aiLimit: 10 };
@@ -74,6 +76,7 @@ export function createApp(opts: AppOptions = {}): Express {
   });
   app.use('/api/intake', intakeRouter(opts.intake));
   app.use('/api/media', mediaRouter(opts.media));
+  app.use('/api/ai', aiRouter(opts.ai));
 
   app.use('/api', (_req, res) => {
     res.status(404).json(envelope('NOT_FOUND'));

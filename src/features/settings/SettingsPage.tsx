@@ -6,6 +6,8 @@ import type { WorkspaceId } from '@data/db';
 import { useDemoLoader } from '@app/useDemoLoader';
 import { Badge, Button, Card, Dialog, ErrorBanner, cn } from '@ui/index';
 import { PlannerSettingsCard } from './PlannerSettingsCard';
+import { AiKeysCard } from './AiKeysCard';
+import { DataCard } from './DataCard';
 
 const WORKSPACES: { id: WorkspaceId; label: string; description: string }[] = [
   { id: 'user', label: 'My Workspace', description: 'Your own courses, notes, and schedule. Stored in the razai-user database.' },
@@ -73,6 +75,8 @@ export default function SettingsPage() {
       </Card>
 
       <PlannerSettingsCard />
+      <AiKeysCard />
+      <DataCard />
 
       <Card
         title="Demo Student"

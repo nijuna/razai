@@ -192,3 +192,29 @@ export function isValidTimeZone(timeZone: string): boolean {
     return false;
   }
 }
+
+const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** `Thu 29 Oct`. */
+export function formatDayLabel(day: DayKey): string {
+  const { month, day: d } = parseDayKey(day);
+  return `${WEEKDAY_SHORT[weekdayOf(day)]} ${d} ${MONTH_SHORT[month - 1]}`;
+}
+
+/** `HH:MM` wall time in a zone. */
+export function formatWallTime(instant: ISO | number, timeZone: string): string {
+  const p = zonedParts(toMs(instant), timeZone);
+  return `${pad(p.hour)}:${pad(p.minute)}`;
+}
+
+/** `Thu 29 Oct 21:00`. */
+export const formatInstantLabel = (instant: ISO | number, timeZone: string): string =>
+  `${formatDayLabel(toDayKey(instant, timeZone))} ${formatWallTime(instant, timeZone)}`;
+
+/** `2 h 15 min`, `45 min`. */
+export function formatDuration(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = Math.round(min % 60);
+  return h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
+}

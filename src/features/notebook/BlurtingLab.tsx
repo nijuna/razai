@@ -65,7 +65,7 @@ export function BlurtingLab({ source, segments, topics, corpus, timeZone, compac
   const [phase, setPhase] = useState<Phase>('study');
   const [recall, setRecall] = useState('');
   const [diff, setDiff] = useState<RecallDiff | null>(null);
-  const [gapTopics, setGapTopics] = useState<string[]>([]);
+  const [gapSummary, setGapSummary] = useState<string[]>([]);
   const terms = useMemo(() => keyTermsFor(source, segments, topics, corpus), [source, segments, topics, corpus]);
   const text = useMemo(() => sourceText(segments), [segments]);
   const history = useDbQuery((d) => d.blurts.where('sourceId').equals(source.id).reverse().sortBy('at'), [source.id]);
@@ -74,18 +74,19 @@ export function BlurtingLab({ source, segments, topics, corpus, timeZone, compac
     const d = diffRecall(terms, recall);
     setDiff(d);
     setPhase('result');
-    const relevant = source.courseId ? topics.filter((t) => t.courseId === source.courseId) : topics;
-    const before = new Set((await db.gapSignals.toArray()).map((g) => g.seq));
-    await saveBlurtAttempt(db, { sourceId: source.id, topicIds: source.topicIds, recallText: recall, diff: d, topics: relevant }, new Date().toISOString());
-    const added = (await db.gapSignals.toArray()).filter((g) => !before.has(g.seq));
-    setGapTopics([...new Set(added.map((g) => topics.find((t) => t.id === g.topicId)?.title ?? g.topicId))]);
+    const { entries } = await saveBlurtAttempt(
+      db,
+      { sourceId: source.id, topicIds: source.topicIds, recallText: recall, diff: d, ...(source.courseId ? { courseId: source.courseId } : {}) },
+      new Date().toISOString(),
+    );
+    setGapSummary(entries.map((e) => e.summary));
   };
 
   const reset = () => {
     setPhase('study');
     setRecall('');
     setDiff(null);
-    setGapTopics([]);
+    setGapSummary([]);
   };
 
   return (
@@ -153,7 +154,7 @@ export function BlurtingLab({ source, segments, topics, corpus, timeZone, compac
                 </div>
               </div>
               <p className="text-xs text-muted" aria-live="polite">
-                Attempt saved.{gapTopics.length > 0 && ` Concept Gap signals updated for: ${gapTopics.join(', ')}.`}
+                Attempt saved.{gapSummary.length > 0 && ` ${gapSummary.join(' ')}`}
               </p>
             </div>
           </Card>

@@ -125,8 +125,9 @@ describe('Demo Student Notebook corpus', () => {
     const terms = extractKeyTerms(sourceText(segs), { topics });
     const diff = diffRecall(terms, 'Left smaller, right larger.');
     const before = await db.gapSignals.count();
-    const attempt = await saveBlurtAttempt(db, { sourceId: 's-yt-bst', topicIds: ['t-cs201-bst'], recallText: 'Left smaller, right larger.', diff, topics }, NOW);
+    const { attempt, entries } = await saveBlurtAttempt(db, { sourceId: 's-yt-bst', topicIds: ['t-cs201-bst'], recallText: 'Left smaller, right larger.', diff, courseId: 'c-cs201' }, NOW);
     expect(attempt.missed.length).toBeGreaterThan(0);
+    expect(entries.map((e) => e.rule)).toEqual(['recall.blurtToGaps']);
     expect(await db.gapSignals.count()).toBeGreaterThan(before);
   });
 });

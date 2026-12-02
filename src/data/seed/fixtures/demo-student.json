@@ -1417,6 +1417,20 @@
    "pinned": false,
    "status": "in_progress",
    "progress": "Episode 9 of 28"
+  },
+  {
+   "id": "r-match-2",
+   "kind": "sport",
+   "title": "University Basketball: league semi-final",
+   "provider": "manual",
+   "intensity": "light",
+   "durationMin": 120,
+   "live": {
+    "day": 2,
+    "time": "19:00"
+   },
+   "pinned": false,
+   "status": "planned"
   }
  ],
  "focusSessions": [

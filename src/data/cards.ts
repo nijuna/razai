@@ -2,11 +2,12 @@
  * Flashcards and reviews (V2.3): sync cards from note text, record FSRS
  * reviews, and keep one Planner review task per course and day.
  */
-import type { Card, ID, ISO, Note, ReviewRating, Task } from '@core/types';
+import type { ActivityEntry, Card, ISO, Note, ReviewRating } from '@core/types';
 import { extractCards } from '@core/notes';
-import { newCardState, review, toReviewTasks } from '@core/fsrs';
+import { newCardState, review } from '@core/fsrs';
 import type { RazaiDB } from './db';
 import { write } from './repositories/base';
+import { dispatch } from './events';
 
 /** Add new cards, update edited ones, and delete cards whose text is gone. Review state is preserved by ID. */
 export async function syncCardsForNote(db: RazaiDB, note: Pick<Note, 'id' | 'body' | 'topicIds'>, now: ISO): Promise<{ added: number; removed: number }> {
@@ -41,49 +42,31 @@ export async function syncAllCards(db: RazaiDB, now: ISO): Promise<void> {
   for (const n of await db.notes.toArray()) await syncCardsForNote(db, n, now);
 }
 
+/**
+ * Record a review, then dispatch `CardsReviewed` so lapses become Concept Gap
+ * signals and the Planner's review tasks are reconciled.
+ */
 export async function recordReview(db: RazaiDB, cardId: string, rating: ReviewRating, now: ISO): Promise<Card | undefined> {
-  return write(db, () =>
+  const reviewId = crypto.randomUUID();
+  const next = await write(db, () =>
     db.transaction('rw', [db.cards, db.reviews], async () => {
       const card = await db.cards.get(cardId);
       if (!card) return undefined;
       const r = review(card.fsrs, rating, now);
-      const next: Card = { ...card, fsrs: r.state, updatedAt: now };
-      await db.cards.put(next);
-      await db.reviews.add({ id: crypto.randomUUID(), cardId, rating, reviewedAt: now });
-      return next;
+      const updated: Card = { ...card, fsrs: r.state, updatedAt: now };
+      await db.cards.put(updated);
+      await db.reviews.add({ id: reviewId, cardId, rating, reviewedAt: now });
+      return updated;
     }),
   );
+  if (next) await dispatch(db, [{ type: 'CardsReviewed', reviews: [{ reviewId, cardId, rating }] }], { now });
+  return next;
 }
 
 /**
- * Reconcile FSRS review tasks with the cards currently due (design §5.7). The
- * Planner's rebalancer then places them like any other task. Completed tasks
- * are left alone; open tasks that are no longer needed are removed with their
- * unpinned blocks.
+ * Reconcile FSRS review tasks with the cards currently due, through the
+ * `notes.cardsToPlanner` rule (design §5.7), so changes appear in the Activity Log.
  */
-export async function syncReviewTasks(db: RazaiDB, now: ISO, timeZone: string): Promise<Task[]> {
-  return write(db, () =>
-    db.transaction('rw', [db.cards, db.notes, db.tasks, db.blocks], async () => {
-      const courseOf = new Map<ID, ID | undefined>((await db.notes.toArray()).map((n) => [n.id, n.courseId]));
-      const cards = (await db.cards.toArray()).map((c) => ({ id: c.id, fsrs: c.fsrs, courseId: courseOf.get(c.noteId) }));
-      const desired = toReviewTasks(cards, now, timeZone);
-      const existing = new Map((await db.tasks.filter((t) => t.source === 'fsrs').toArray()).map((t) => [t.id, t]));
-      const desiredIds = new Set(desired.map((t) => t.id));
-      const puts: Task[] = [];
-      for (const t of desired) {
-        const old = existing.get(t.id);
-        if (old?.status === 'done') continue;
-        if (old && old.title === t.title && old.durationMin === t.durationMin) continue;
-        puts.push(old ? { ...old, title: t.title, durationMin: t.durationMin, deadline: t.deadline, earliestStart: t.earliestStart, updatedAt: now } : t);
-      }
-      const stale = [...existing.values()].filter((t) => t.status === 'todo' && !desiredIds.has(t.id)).map((t) => t.id);
-      if (stale.length) {
-        const blocks = await db.blocks.where('taskId').anyOf(stale).toArray();
-        await db.blocks.bulkDelete(blocks.filter((b) => !b.pinned).map((b) => b.id));
-        await db.tasks.bulkDelete(stale);
-      }
-      await db.tasks.bulkPut(puts);
-      return desired;
-    }),
-  );
+export function syncReviewTasks(db: RazaiDB, now: ISO, _timeZone?: string): Promise<ActivityEntry[]> {
+  return dispatch(db, [{ type: 'CardsSynced' }], { now });
 }
