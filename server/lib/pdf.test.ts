@@ -1,13 +1,8 @@
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makePdf } from '../test/pdfFixture.js';
 import { runWithoutCanvas } from '../test/noCanvas.js';
-import { DOMMatrixShim, ImageDataShim, installPdfGlobals } from './pdfRuntime.js';
-
-// Force the no-canvas path for this file's in-process tests.
-vi.mock('@napi-rs/canvas', () => {
-  throw new Error("Cannot find module '@napi-rs/canvas'");
-});
+import { DOMMatrixShim, ImageDataShim, Path2DShim, defaultCanvasLoader, installPdfGlobals, loadPdfParse, resetPdfRuntimeForTest } from './pdfRuntime.js';
 
 const NAMES = ['DOMMatrix', 'ImageData', 'Path2D'] as const;
 const g = globalThis as Record<string, unknown>;
@@ -15,8 +10,10 @@ let saved: Record<string, unknown>;
 beforeEach(() => {
   saved = Object.fromEntries(NAMES.map((n) => [n, g[n]]));
   for (const n of NAMES) delete g[n];
+  resetPdfRuntimeForTest();
 });
 afterEach(() => {
+  resetPdfRuntimeForTest();
   for (const n of NAMES) {
     if (saved[n] === undefined) delete g[n];
     else g[n] = saved[n];
@@ -26,11 +23,27 @@ afterEach(() => {
 describe('parsePdf without DOMMatrix, ImageData, or Path2D', () => {
   it('installs fallback shims and extracts text', async () => {
     for (const n of NAMES) expect(g[n]).toBeUndefined();
+    // No canvas on this "host": the first load (which parsePdf then reuses) installs the shims.
+    await loadPdfParse(async () => null);
     const { parsePdf } = await import('./pdf.js');
     const r = await parsePdf(makePdf(['Hello PDF']));
     expect(r).toMatchObject({ pageCount: 1, pages: [{ page: 1, text: 'Hello PDF' }] });
     expect((g.DOMMatrix as { isRazaiShim?: boolean }).isRazaiShim).toBe(true);
     expect(g.ImageData).toBe(ImageDataShim);
+    expect(g.Path2D).toBe(Path2DShim);
+  });
+
+  it('prefers canvas classes from the loader when it provides them', async () => {
+    class CanvasDOMMatrix extends DOMMatrixShim {}
+    class CanvasImageData extends ImageDataShim {}
+    class CanvasPath2D extends Path2DShim {}
+    await loadPdfParse(async () => ({ DOMMatrix: CanvasDOMMatrix, ImageData: CanvasImageData, Path2D: CanvasPath2D }));
+    expect([g.DOMMatrix, g.ImageData, g.Path2D]).toEqual([CanvasDOMMatrix, CanvasImageData, CanvasPath2D]);
+  });
+
+  it('the default loader returns canvas classes or null, never throws', async () => {
+    const c = await defaultCanvasLoader();
+    expect(c === null || typeof c.DOMMatrix === 'function').toBe(true);
   });
 
   it('reproduces the crash when pdf-parse is imported without shims or canvas', () => {

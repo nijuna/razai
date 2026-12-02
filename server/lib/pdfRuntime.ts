@@ -156,19 +156,33 @@ export function installPdfGlobals(canvas?: CanvasClasses | null): Record<'DOMMat
   return out;
 }
 
-async function loadCanvas(): Promise<CanvasClasses | null> {
+/**
+ * Optional native package. Imported through a variable so TypeScript never
+ * needs its type declarations (it is a transitive, possibly unhoisted or
+ * absent dependency), and serverless file tracing does not try to bundle it.
+ */
+const CANVAS_PKG = '@napi-rs/canvas';
+
+export type CanvasLoader = () => Promise<CanvasClasses | null>;
+
+/** Load `@napi-rs/canvas` if this host has it; `null` otherwise. */
+export const defaultCanvasLoader: CanvasLoader = async () => {
   try {
-    const mod = (await import('@napi-rs/canvas')) as CanvasClasses & { default?: CanvasClasses };
+    const mod = (await import(CANVAS_PKG)) as CanvasClasses & { default?: CanvasClasses };
     return mod.DOMMatrix ? mod : (mod.default ?? null);
   } catch {
     return null; // Optional native dependency; text extraction works without it.
   }
-}
+};
 
 let runtime: Promise<typeof PDFParse> | null = null;
 
-/** Load pdf-parse once per process with globals and the worker in place. */
-export function loadPdfParse(): Promise<typeof PDFParse> {
+/**
+ * Load pdf-parse once per process with globals and the worker in place. The
+ * first call wins; `loadCanvas` lets tests choose the canvas source
+ * deterministically. Production callers use the default.
+ */
+export function loadPdfParse(loadCanvas: CanvasLoader = defaultCanvasLoader): Promise<typeof PDFParse> {
   runtime ??= (async () => {
     const needsGlobals = ['DOMMatrix', 'ImageData', 'Path2D'].some((n) => (globalThis as Record<string, unknown>)[n] === undefined);
     installPdfGlobals(needsGlobals ? await loadCanvas() : null);
@@ -181,4 +195,9 @@ export function loadPdfParse(): Promise<typeof PDFParse> {
     throw e;
   });
   return runtime;
+}
+
+/** Test-only: forget the cached loader so the next call re-runs global installation. */
+export function resetPdfRuntimeForTest(): void {
+  runtime = null;
 }
