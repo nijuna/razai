@@ -15,8 +15,17 @@ An integrated academic and cognitive workspace for university students.
 [![Coverage](https://img.shields.io/badge/Coverage-100%25%20Core%20%26%20Server%20Functions%20(584%2F584)-6F8F72?style=flat-square)](#by-the-numbers)
 [![Audit](https://img.shields.io/badge/Audit-0%20Vulnerabilities-6F8F72?style=flat-square)](#security)
 [![License](https://img.shields.io/badge/License-MIT-8A8478?style=flat-square)](LICENSE)
+[![Technical Deep Dive](https://img.shields.io/badge/Deep%20Dive-Technical%20Implementation%20Guide-C9A84C?style=flat-square)](docs/TECHNICAL-IMPLEMENTATION.md)
 
 </div>
+
+> [!TIP]
+> **Technical deep dive:** [`docs/TECHNICAL-IMPLEMENTATION.md`](docs/TECHNICAL-IMPLEMENTATION.md) explains how each engine, guard, and test works, with exact constants taken from the code.
+>
+> - **Spec-to-test enforcement:** every correctness property P-01..P-47 in `design.md` must have a matching test, or the suite fails.
+> - **Cross-module rule bus:** idempotent rules (each effect applied once per Activity Log key), cascades capped at `maxDepth = 3`, and a generic undo for every effect.
+> - **Server and client guards:** 7-layer DNS-pinned SSRF protection (105 test cases), DOM-parsed XSS tests, and a Confirm gate before any AI-proposed change.
+> - **Runtime and storage:** a `DOMMatrix`-shimmed serverless PDF runtime, and multi-tab sync through a Dexie DBCore middleware.
 
 ---
 
@@ -89,6 +98,8 @@ It is **local-first**: all user data is in IndexedDB, and the server is a thin, 
 
 ## Architecture
 
+Full engineering detail, including the data flow, rule bus, storage layer, and security model, is in the [Technical Implementation Guide](docs/TECHNICAL-IMPLEMENTATION.md).
+
 ```mermaid
 flowchart LR
   subgraph Browser["Client SPA (React 19 + Vite)"]
@@ -119,6 +130,8 @@ flowchart LR
 ---
 
 ## How Kiro was used
+
+For how the spec's properties are enforced by tests and checked by hooks, see [Verification in the Technical Implementation Guide](docs/TECHNICAL-IMPLEMENTATION.md#6-verification-and-correctness-proofs).
 
 The project was built spec-first with Kiro. Everything is in [`.kiro/`](.kiro):
 
