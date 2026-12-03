@@ -1,15 +1,29 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" height="72" alt="Razai Fountain-Pen Nib Logo" />
+
 # Razai
 
-**An integrated academic and cognitive workspace for university students.** Built for the Kiroween 2026 *Student Frankenstein* track.
+> **NotebookLM + Google Calendar + Anki + Trakt — stitched into one local-first workspace that reschedules your film night when your midterm week overloads.**
 
-**Live:** https://razai.vercel.app · **License:** MIT · **No account and no API key required**
+An integrated academic and cognitive workspace for university students.
+
+[![Live App](https://img.shields.io/badge/Live%20App-razai.vercel.app-C9A84C?style=flat-square)](https://razai.vercel.app)
+[![Track](https://img.shields.io/badge/Track-Kiroween%202026%20%E2%80%94%20Student%20%2B%20Frankenstein-2A2A2A?style=flat-square)](#the-problem-and-the-frankenstein-synthesis)
+[![Zero-Key Ready](https://img.shields.io/badge/Zero--Key%20Ready-No%20Account%20or%20API%20Key%20Required-6F8F72?style=flat-square)](#for-judges-zero-key-walkthrough)
+[![Tests](https://img.shields.io/badge/Tests-541%20Passing%20(54%20Files)-6F8F72?style=flat-square)](#run-locally)
+[![Coverage](https://img.shields.io/badge/Coverage-100%25%20Core%20%26%20Server%20Functions%20(584%2F584)-6F8F72?style=flat-square)](#by-the-numbers)
+[![Audit](https://img.shields.io/badge/Audit-0%20Vulnerabilities-6F8F72?style=flat-square)](#security)
+[![License](https://img.shields.io/badge/License-MIT-8A8478?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
 ## For judges: zero-key walkthrough
 
 1. Open **https://razai.vercel.app** in a fresh (incognito) window.
-2. Select **Load Demo Student** (top right). A Computer Science semester is generated for the current week. On Chrome's Fast 4G profile, the Planner renders about 2.7 s after a cold load.
+2. Select **Load Demo Student** (top right). A Computer Science semester is generated for the current week. On Chrome's Fast 4G profile, the Planner renders about 3.2 s after a cold load on https://razai.vercel.app (budget: < 10 s).
 3. Everything below works with no API key and no sign-in. Data stays in your browser (IndexedDB).
 
 | Try this | Where | What happens |
@@ -22,6 +36,15 @@
 | Concept Gaps | Knowledge Repository & Concept Graph → Concept Graph | Red nodes are uncovered or repeatedly missed syllabus topics. |
 | Study Assistant | `Ctrl+J` anywhere | Cached demo answers for all four modes, hidden until you rate your confidence (1–5). |
 | Exports | Planner → **Export .ics**; Settings → **.zip** and **JSON backup** | Calendar, Markdown workspace, and backup. API keys are never exported. |
+
+---
+
+## By the numbers
+
+- **47** machine-enforced correctness properties (P-01 to P-47): a test fails if any property in `design.md` lacks a named `P-xx:` test.
+- **100%** function coverage across `src/core/**` and `server/lib/**` (584/584).
+- **111.17 KB** gzipped entry JS (budget 250 KB); every heavy library loads lazily.
+- **3.23 s** verified cold start → Load Demo Student → Planner on Chrome Fast 4G against production (budget 10 s).
 
 ---
 
@@ -91,7 +114,7 @@ flowchart LR
 ```
 
 - **Stateless server:** no database, no sessions, no disk writes. Two entrypoints share one compiled app: `server/index.ts` for any Node host, and `api/index.ts` for Vercel.
-- **Small first load:** the entry chunk is about **111 KB gzipped**. KaTeX, drag and drop, d3-force, chrono-node, zod, fflate, and the demo fixtures load only when a module needs them.
+- **Small first load:** the entry chunk is **111.17 KB gzipped**. KaTeX, drag and drop, d3-force, chrono-node, zod, fflate, and the demo fixtures load only when a module needs them.
 
 ---
 
@@ -132,7 +155,7 @@ npm run dev           # app on http://localhost:5173
 |---|---|
 | `npm run lint` | `tsc --noEmit` for the app, tooling, and server |
 | `npm run build` | Vite SPA → `dist/`, server → `dist-server/`, then type-checks `api/index.ts` |
-| `npm test` | Vitest: `core`, `server`, and `ui` projects (535+ tests) |
+| `npm test` | Vitest: `core`, `server`, and `ui` projects (541 tests across 54 files) |
 | `npm run coverage` | Coverage for `src/core/**` and `server/lib/**` (100% of functions) |
 | `npm run qa:browser` | Chrome with Fast 4G: cold start and full zero-key walkthrough (`BASE_URL=…`) |
 
